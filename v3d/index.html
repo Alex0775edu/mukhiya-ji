@@ -1019,15 +1019,15 @@ function makeMukhiya(){
   const neck = limb(0.055, 0.06, 0.09, M.skin); neck.position.y = 1.74; body.add(neck);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 14), M.skin);
   head.scale.set(0.94, 1.12, 0.98); head.position.y = 1.85; head.castShadow = true; body.add(head);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 6), M.skin);
-  nose.position.set(0, 1.845, 0.10); nose.rotation.x = Math.PI/2.1; body.add(nose);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.030, 0.075, 7), M.skin);
+  nose.position.set(0, 1.842, 0.112); nose.rotation.x = Math.PI/2.1; body.add(nose);
   const stache = box(0.075, 0.017, 0.02, new THREE.MeshStandardMaterial({ color: 0x241a12 }), 0, 1.815, 0.098, false);
   body.add(stache);
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x181210, roughness: 0.55 });
   for (const s of [-1, 1]){
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), eyeMat);
-    eye.position.set(s * 0.037, 1.863, 0.090); eye.scale.set(1, 0.82, 0.7); body.add(eye);
-    const brow = box(0.046, 0.011, 0.012, eyeMat, s * 0.038, 1.889, 0.092, false);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.023, 8, 6), eyeMat);
+    eye.position.set(s * 0.040, 1.858, 0.094); eye.scale.set(1, 0.9, 0.7); body.add(eye);
+    const brow = box(0.050, 0.016, 0.014, eyeMat, s * 0.040, 1.888, 0.096, false);
     brow.rotation.z = -s * 0.13; body.add(brow);
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), M.skin);
     ear.position.set(s * 0.102, 1.848, 0.0); ear.scale.set(0.5, 1, 0.8); body.add(ear);
@@ -1035,13 +1035,13 @@ function makeMukhiya(){
 
   // turban: a wrapped band with a ridge
   const cloth = new THREE.MeshStandardMaterial({ color: 0xcbb894, roughness: 0.96 });
-  const turban = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.118, 0.13, 16), cloth);
-  turban.position.y = 1.955; turban.castShadow = true; body.add(turban);
+  const turban = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.115, 0.125, 16), cloth);
+  turban.position.y = 1.995; turban.castShadow = true; body.add(turban);
   const top = new THREE.Mesh(new THREE.SphereGeometry(0.122, 14, 9, 0, Math.PI*2, 0, Math.PI/2), cloth);
-  top.scale.set(1, 0.78, 1); top.position.y = 2.02; top.castShadow = true; body.add(top);
-  const knot = box(0.10, 0.07, 0.05, cloth, 0.10, 1.99, -0.06); body.add(knot);
-  const tail = box(0.07, 0.20, 0.03, cloth, 0.11, 1.86, -0.10); tail.rotation.z = 0.12; body.add(tail);
-  const hair = box(0.16, 0.045, 0.05, new THREE.MeshStandardMaterial({ color: 0x2a1e15 }), 0, 1.885, -0.095, false);
+  top.scale.set(1, 0.78, 1); top.position.y = 2.058; top.castShadow = true; body.add(top);
+  const knot = box(0.10, 0.07, 0.05, cloth, 0.10, 2.03, -0.06); body.add(knot);
+  const tail = box(0.07, 0.20, 0.03, cloth, 0.11, 1.90, -0.10); tail.rotation.z = 0.12; body.add(tail);
+  const hair = box(0.16, 0.045, 0.05, new THREE.MeshStandardMaterial({ color: 0x2a1e15 }), 0, 1.925, -0.095, false);
   body.add(hair);
 
   // lathi
@@ -1278,19 +1278,19 @@ function makeVillager(key){
   hd.scale.set(0.94, 1.1, 0.98); hd.position.y = 1.83; hd.castShadow = true; body.add(hd);
   const eyeMat = pmat(0x181210);
   for (const s of [-1, 1]){
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), eyeMat);
-    eye.position.set(s * 0.035, 1.845, 0.086); eye.scale.set(1, 0.8, 0.6); body.add(eye);
-    const brow = box(0.042, 0.01, 0.01, eyeMat, s * 0.036, 1.868, 0.088, false); brow.rotation.z = -s * 0.12; body.add(brow);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), eyeMat);
+    eye.position.set(s * 0.038, 1.840, 0.090); eye.scale.set(1, 0.9, 0.6); body.add(eye);
+    const brow = box(0.046, 0.015, 0.012, eyeMat, s * 0.038, 1.866, 0.092, false); brow.rotation.z = -s * 0.12; body.add(brow);
   }
   if (st.female){
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.108, 12, 10, 0, Math.PI*2, 0, Math.PI*0.62), head);
-    hair.position.y = 1.85; hair.castShadow = true; body.add(hair);
+    hair.position.y = 1.878; hair.castShadow = true; body.add(hair);
     const sari = box(0.30, 0.5, 0.06, top, 0, 1.45, 0.16, false); sari.rotation.z = 0.2; body.add(sari);
   } else if (st.head){
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.112, 0.1, 14), head);
-    cap.position.y = 1.92; cap.castShadow = true; body.add(cap);
+    cap.position.y = 1.948; cap.castShadow = true; body.add(cap);
     const top = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI*2, 0, Math.PI/2), head);
-    top.scale.set(1, 0.7, 1); top.position.y = 1.96; body.add(top);
+    top.scale.set(1, 0.7, 1); top.position.y = 1.988; body.add(top);
   }
   if (st.stoop){ body.rotation.x = 0.16; body.position.y = -0.04; }
   bakeChildren(body, [legL, legR, armL, armR]);
@@ -1347,7 +1347,8 @@ style.textContent = `
   padding:5px 10px;font-size:11px;display:flex;gap:6px;align-items:baseline;backdrop-filter:blur(4px)}
 #hud .pill span{color:#b9ac93}
 #hud .pill b{font-size:13px;color:#f6efdf}
-#card{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(18,14,11,.9);border:1px solid rgba(242,232,213,.18);
+#card{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(13,10,8,.985);border:1px solid rgba(242,232,213,.26);
+  box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(6px);
   border-radius:14px;padding:12px 12px 10px;pointer-events:auto;max-height:62vh;overflow:auto}
 body.card-open #hint{display:none}
 /* portrait: card clears the joystick completely (pad top = 18+120 = 138px) */
@@ -1507,6 +1508,15 @@ function showCard(){
   }
   elCard.hidden = false;
   document.body.classList.add('card-open');
+  if (G.villager){
+    if (!G.faceLight){
+      G.faceLight = new THREE.PointLight(0xffe9c9, 1.15, 3.2, 2);
+      G.faceLight.position.set(0, 1.78, 0.62);
+      G.faceLight.castShadow = false;
+    }
+    G.villager.add(G.faceLight);
+    G.faceLight.visible = true;
+  }
   window.__shotSnap = true;
   if (G.villager){
     G.villager.rotation.y = Math.atan2(player.x - G.villager.position.x, player.z - G.villager.position.z);
@@ -1537,6 +1547,7 @@ function choose(i){
   speak(o.res, Array.isArray(d.p) ? d.p[0] : d.p);
   G.phase = 'leave';
   G.timer = 2.2;
+  if (G.faceLight) G.faceLight.visible = false;
   if (G.izzat <= 0){ endRound('revolt'); }
 }
 
@@ -1562,6 +1573,7 @@ function deferDemand(){
   speak('ठीक बा, बाद में देखब।', Array.isArray(d.p) ? d.p[0] : d.p);
   G.phase = 'leave';
   G.timer = 2.2;
+  if (G.faceLight) G.faceLight.visible = false;
   if (G.izzat <= 0){ endRound('revolt'); }
 }
 
@@ -1570,6 +1582,7 @@ function endRound(reason){
   G.mode = 'end';
   elCard.hidden = true; elToast.hidden = true;
   document.body.classList.remove('card-open');
+  if (G.faceLight) G.faceLight.visible = false;
   const ranked = Object.keys(CAST).map(k => [k, G.rel[k] || 45]).sort((a, b) => b[1] - a[1]);
   const allies = ranked.filter(r => r[1] >= 53).slice(0, 4);
   const foes = ranked.filter(r => r[1] <= 37).slice(-4).reverse();
@@ -1653,19 +1666,14 @@ function gameShot(){
   const ux = dx / dist, uz = dz / dist;            // from the speaker towards the mukhiya
   const px = -uz, pz = ux;                          // sideways
   const face = new THREE.Vector3(a.x, 1.56, a.z);
-  if (dist < 9 && dist > 2.7){
-    // over the mukhiya's shoulder: his head and shoulder frame the speaker's face
-    return {
-      pos: new THREE.Vector3(player.x + ux * 3.1 + px * 1.05, 2.0, player.z + uz * 3.1 + pz * 1.05),
-      look: new THREE.Vector3(a.x, 1.40, a.z),
-      fov: 52
-    };
-  }
-  // the mukhiya has wandered off: stand in front of the speaker, face to us, the village behind him
+  // one shot whatever the approach: the camera goes on the mukhiya's side of the speaker,
+  // never further than 5.2 m out, so the speaker's face stays readable.
+  const camDist = Math.min(5.2, Math.max(3.0, dist + 1.6));
+  const shoulder = dist <= 4.2 ? 1.0 : 0.8;
   return {
-    pos: new THREE.Vector3(a.x + ux * 4.3 + px * 0.7, 1.78, a.z + uz * 4.3 + pz * 0.7),
-    look: new THREE.Vector3(a.x, 1.40, a.z),
-    fov: 48
+    pos: new THREE.Vector3(a.x + ux * camDist + px * shoulder, 1.62, a.z + uz * camDist + pz * shoulder),
+    look: new THREE.Vector3(a.x, 1.58, a.z),
+    fov: 44
   };
 }
 window.__gameShot = gameShot;
