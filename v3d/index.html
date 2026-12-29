@@ -1036,7 +1036,7 @@ function updateArgument(dt){
     speak(line, 'ramdin');
     elToast.textContent = line;
     elToast.hidden = false;
-    setTimeout(() => { if (G.phase === 'idle' && !G.task) elToast.hidden = true; }, 2400);
+    { const t = elToast.textContent; setTimeout(() => { if (elToast.textContent === t) elToast.hidden = true; }, 2400); }
     if (who.userData.armR){
       who.userData.armR.rotation.x = -0.5;
       setTimeout(() => { if (who.userData.armR) who.userData.armR.rotation.x = 0; }, 300);
@@ -1063,7 +1063,7 @@ function settleArgument(){
   elToast.hidden = false;
   blip(520, 0.10); setTimeout(() => blip(720, 0.12), 90);
   popNumber('+2 इज़्ज़त', '#a8d18d');
-  setTimeout(() => { if (G.phase === 'idle') elToast.hidden = true; }, 3000);
+  { const t = elToast.textContent; setTimeout(() => { if (elToast.textContent === t) elToast.hidden = true; }, 3000); }
 }
 
 // villagers look up as the mukhiya passes, and now and then say something short
@@ -1132,17 +1132,17 @@ function updateAmbient(dt){
     for (const c of ambient.children){
       if (!c.userData.walk && !c.userData.idle) continue;
       const dx = player.x - c.position.x, dz = player.z - c.position.z;
-      if (Math.hypot(dx, dz) < 3.2){
+      if (Math.hypot(dx, dz) < 6.0){
         c.rotation.y = Math.atan2(dx, dz);
-        if (Math.random() < 0.45){
+        if (Math.random() < 0.8){
           const line = PASS_LINES[Math.floor(Math.random() * PASS_LINES.length)];
           speak(line, 'chaprasi');
           elToast.textContent = line;
           elToast.hidden = false;
           clearTimeout(passCoolTimer);
-          passCoolTimer = setTimeout(() => { if (G.phase === 'idle' && !G.task) elToast.hidden = true; }, 1800);
+          { const t = elToast.textContent; passCoolTimer = setTimeout(() => { if (elToast.textContent === t) elToast.hidden = true; }, 1800); }
         }
-        passCool = 14;
+        passCool = 8;
         break;
       }
     }
