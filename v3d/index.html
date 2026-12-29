@@ -254,7 +254,7 @@ function paintGround(){
   // worn patches and dry grass, heavier near the lane where feet and carts go
   for (let i = 0; i < 900; i++){
     const x = rnd()*2048, y = rnd()*2048, r = 6 + rnd()*26;
-    g.fillStyle = rnd() > 0.45 ? 'rgba(120,104,74,.14)' : 'rgba(196,180,146,.14)';
+    g.fillStyle = rnd() > 0.45 ? 'rgba(118,102,72,.22)' : 'rgba(200,184,150,.22)';
     g.beginPath(); g.ellipse(x, y, r, r * (0.4 + rnd()*0.7), rnd()*3, 0, Math.PI*2); g.fill();
   }
   // low scrub and grass patches
@@ -303,8 +303,34 @@ function paintGround(){
   lane([[0,-6],[22,-2],[40,6]], 90, '#c8b693');
   g.strokeStyle = 'rgba(126,110,78,.13)'; g.lineWidth = 10;
   for (const off of [-58, 58]){ g.beginPath(); g.moveTo(W(0)+off, H(34)); g.lineTo(W(0)+off, H(-34)); g.stroke(); }
-  g.strokeStyle = 'rgba(112,96,68,.20)'; g.lineWidth = 4;
-  for (const off of [-26, 26]){ g.beginPath(); g.moveTo(W(0)+off, H(30)); g.lineTo(W(0)+off, H(-30)); g.stroke(); }
+  // packed ruts: a dark groove with a lighter lip either side
+  const rut = (x0, y0, x1, y1, w) => {
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(228,214,184,.16)'; g.lineWidth = w + 7;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = 'rgba(104,88,62,.32)'; g.lineWidth = w;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  };
+  rut(W(0)-26, H(32), W(0)-26, H(-30), 5);
+  rut(W(0)+26, H(32), W(0)+26, H(-30), 5);
+  // hoof prints down the lane, and a tyre track crossing it
+  for (let i = 0; i < 300; i++){
+    const z = 30 - rnd() * 62, x = (rnd() - 0.5) * 8.4;
+    g.fillStyle = 'rgba(96,80,56,.22)';
+    g.beginPath(); g.ellipse(W(x), H(z), 2.2, 1.4, rnd() * 3, 0, Math.PI*2); g.fill();
+  }
+  for (let i = 0; i < 60; i++){
+    const z = 26 - i * 0.95;
+    g.fillStyle = 'rgba(88,74,52,.15)';
+    g.fillRect(W(-1.6 + Math.sin(i * 0.4) * 0.5), H(z), 4, 3);
+    g.fillRect(W(1.4 + Math.sin(i * 0.4) * 0.5), H(z), 4, 3);
+  }
+  // a fine gravel grain over the whole plan, so no patch reads as flat colour
+  for (let i = 0; i < 9000; i++){
+    const x = rnd()*2048, y = rnd()*2048, r = 0.6 + rnd()*1.6;
+    g.fillStyle = rnd() > 0.5 ? 'rgba(96,84,62,.20)' : 'rgba(232,220,192,.18)';
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+  }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -665,6 +691,10 @@ function makeLitter(){
   for (let i = 0; i < 60; i++){
     const s = rnd(0.04, 0.1);
     rocks.push([rnd(-4.6, 4.6), s * 0.5, rnd(-20, 30), s, s * rnd(0.5, 0.8), s * rnd(0.7, 1.2), rnd(0, 6.28)]);
+  }
+  for (let i = 0; i < 90; i++){
+    const s = rnd(0.05, 0.13);
+    rocks.push([rnd(-4.2, 4.2), s * 0.45, rnd(6, 26), s, s * rnd(0.4, 0.7), s * rnd(0.8, 1.3), rnd(0, 6.28)]);
   }
   g.add(instanceAll(new THREE.DodecahedronGeometry(1, 0), MAT_ROCK, rocks));
   g.add(instanceAll(new THREE.BoxGeometry(1, 1, 1), MAT_STICK, sticks));
@@ -1101,18 +1131,18 @@ function penetration(){
 function camBlocked(px, pz){
   for (let i = 0; i < SOLID_BOXES.length; i++){
     const b = SOLID_BOXES[i];
-    if (Math.abs(px - b.x) < b.hx + 0.22 && Math.abs(pz - b.z) < b.hz + 0.22) return true;
+    if (Math.abs(px - b.x) < b.hx + 0.2 && Math.abs(pz - b.z) < b.hz + 0.2) return true;
   }
   for (let i = 0; i < SOLID_CIRCLES.length; i++){
     const c = SOLID_CIRCLES[i];
-    if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.22) return true;
+    if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.2) return true;
   }
   return false;
 }
 // how far back the camera can sit, and at what angle: it climbs rather than sit inside a wall
 function solveCamera(){
   const base = cam.pitch;
-  const tries = [base, base + 0.3, base + 0.6, Math.min(1.22, base + 0.95), 1.35];
+  const tries = [base, base + 0.28, base + 0.56, Math.min(1.2, base + 0.86), 1.36, 1.5];
   for (let k = 0; k < tries.length; k++){
     const pit = tries[k];
     const hx = Math.sin(cam.yaw) * Math.cos(pit), hz = Math.cos(cam.yaw) * Math.cos(pit);
@@ -1120,7 +1150,10 @@ function solveCamera(){
     for (let s = 0.5; s <= cam.dist; s += 0.12){
       if (camBlocked(player.x + hx * s, player.z + hz * s)){ free = s - 0.16; break; }
     }
-    if (free >= 3.2 || k === tries.length - 1) return { dist: Math.max(0.3, Math.min(cam.dist, free)), pitch: pit };
+    if (free >= 2.6 || k === tries.length - 1){
+      const cap = pit > 1.0 ? 7.0 : cam.dist;
+      return { dist: Math.max(0.22, Math.min(cap, free)), pitch: pit };
+    }
   }
   return { dist: cam.dist, pitch: base };
 }
