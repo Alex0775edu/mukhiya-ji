@@ -896,6 +896,193 @@ village.add(makeHut(-13.0, -20.0, 2.3, 0.15));
 village.add(makeHut(-30, 24, 2.4, 0.4));
 village.add(makeHut(28, -30, 2.2, -0.3));
 
+/* ---------------- the lane's life: tapri, walkers, hens, a dog ---------------- */
+const ambient = new THREE.Group();
+scene.add(ambient);
+
+function makeChaiTapri(x, z){
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const mud = M.mud, wood = M.wood, metal = M.metal;
+  g.add(box(2.6, 0.18, 1.5, mud, 0, 0.09, 0));                     // the low mud platform
+  g.add(box(2.8, 0.06, 1.7, M.thatch, 0, 0.21, 0));                // the mat
+  for (const dz of [-1.25, 1.25]){                                  // two benches
+    g.add(box(2.0, 0.07, 0.34, wood, 0, 0.44, dz));
+    for (const dx of [-0.85, 0.85]) g.add(box(0.09, 0.44, 0.28, wood, dx, 0.22, dz));
+  }
+  g.add(box(0.55, 0.42, 0.55, mud, 0, 0.21, 0.95));                // the stove
+  const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), metal);
+  kettle.position.set(0, 0.52, 0.95); kettle.scale.set(1, 0.85, 1); g.add(kettle);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 6), metal);
+  spout.position.set(0.14, 0.56, 0.95); spout.rotation.z = -0.7; g.add(spout);
+  for (let i = 0; i < 4; i++){                                      // glasses on the bench
+    const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.075, 6), metal);
+    gl.position.set(-0.7 + i * 0.22, 0.51, -0.55); g.add(gl);
+  }
+  for (const px of [-1.25, 1.25]) g.add(box(0.09, 2.1, 0.09, wood, px, 1.05, 1.2));  // shade posts
+  const shade = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.08, 2.4), M.thatch);
+  shade.position.set(0, 2.16, 0.6); shade.rotation.x = -0.12; shade.castShadow = true; g.add(shade);
+  bakeChildren(g);
+  return g;
+}
+ambient.add(makeChaiTapri(4.9, 12.6));
+solidFromFootprint(4.9, 12.6, 2.6, 1.5, 0, 0.05);
+
+// a villager who walks the lane on his own business
+function bakeSolid(v){
+  bakeChildren(v);                      // one mesh per material, no separate limbs
+  v.userData.legL = null; v.userData.legR = null;
+  v.userData.armL = null; v.userData.armR = null;
+  return v;
+}
+function makeWalker(key, ax, az, bx, bz){
+  const v = bakeSolid(makeVillager(key));
+  v.position.set(ax, 0, az);
+  v.userData.walk = { ax, az, bx, bz, t: 0, dir: 1, speed: 1.15, bob: 0 };
+  ambient.add(v);
+  return v;
+}
+let walkers = [];
+
+// two men going at each other by the tapri: you can walk between them and settle it
+const ARGUE = { a: null, b: null, t: 0, turn: 0, done: false, cool: 0,
+  at: [5.0, 14.6], lines: [
+    'हमरा खेत के पानी तोहरे खेत में जाला, का करब?',
+    'पानी तोहरा नइखे, नहर के बा!',
+    'त बोलु का, मुखिया जी के जिम्मा?',
+    'मुखिया जी से बोलब, देखी का होला!'
+  ] };
+function startArgument(){
+  ARGUE.a = bakeSolid(makeVillager('ramdin')); ARGUE.a.position.set(3.0, 0, 14.9);
+  ARGUE.b = bakeSolid(makeVillager('jangli')); ARGUE.b.position.set(6.9, 0, 14.2);
+  ARGUE.a.rotation.y = Math.atan2(ARGUE.b.position.x - ARGUE.a.position.x, ARGUE.b.position.z - ARGUE.a.position.z);
+  ARGUE.b.rotation.y = Math.atan2(ARGUE.a.position.x - ARGUE.b.position.x, ARGUE.a.position.z - ARGUE.b.position.z);
+  ambient.add(ARGUE.a); ambient.add(ARGUE.b);
+}
+// built once the whole module is ready (makeVillager reads constants declared further down)
+
+function updateArgument(dt){
+  if (ARGUE.done || !ARGUE.a) return;
+  ARGUE.t += dt;
+  if (ARGUE.t > 3.4){
+    ARGUE.t = 0;
+    const who = ARGUE.turn++ % 2 === 0 ? ARGUE.a : ARGUE.b;
+    const line = ARGUE.lines[(ARGUE.turn + 1) % ARGUE.lines.length];
+    speak(line, 'ramdin');
+    elToast.textContent = line;
+    elToast.hidden = false;
+    setTimeout(() => { if (G.phase === 'idle' && !G.task) elToast.hidden = true; }, 2400);
+    if (who.userData.armR){
+      who.userData.armR.rotation.x = -0.5;
+      setTimeout(() => { if (who.userData.armR) who.userData.armR.rotation.x = 0; }, 300);
+    }
+  }
+  const dx = player.x - ARGUE.at[0], dz = player.z - ARGUE.at[1];
+  const near = Math.hypot(dx, dz) < 2.3 && !G.task && document.getElementById('card').hidden && G.mode === 'play';
+  if (near){
+    elAct.hidden = false;
+    elActLabel.textContent = 'बीच में पड़ीं';
+  } else if (!G.task){
+    elAct.hidden = true;
+  }
+}
+function settleArgument(){
+  if (ARGUE.done) return;
+  ARGUE.done = true;
+  elAct.hidden = true;
+  G.izzat = Math.min(100, G.izzat + 2);
+  G.rel.ramdin = Math.min(100, (G.rel.ramdin || 45) + 6);
+  G.rel.jangli = Math.min(100, (G.rel.jangli || 45) + 6);
+  syncHud();
+  elToast.textContent = 'दूनो शांत भइलन। गाँव बोलल — “मुखिया जी ठीक बोललन।”';
+  elToast.hidden = false;
+  blip(520, 0.10); setTimeout(() => blip(720, 0.12), 90);
+  popNumber('+2 इज़्ज़त', '#a8d18d');
+  setTimeout(() => { if (G.phase === 'idle') elToast.hidden = true; }, 3000);
+}
+
+// villagers look up as the mukhiya passes, and now and then say something short
+const PASS_LINES = [
+  'मुखिया जी, राम-राम।',
+  'मुखिया जी, खाइल-पिअल?',
+  'मुखिया जी, दिन ठीक बा?',
+  'राम-राम, मुखिया जी।'
+];
+let passCool = 0;
+
+function updateAmbient(dt){
+  // the two walkers go up and down the lane
+  for (const w of walkers){
+    const W = w.userData.walk;
+    const tx = W.dir > 0 ? W.bx : W.ax, tz = W.dir > 0 ? W.bz : W.az;
+    const dx = tx - w.position.x, dz = tz - w.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 0.4){ W.dir *= -1; }
+    else {
+      w.position.x += dx / d * W.speed * dt;
+      w.position.z += dz / d * W.speed * dt;
+      w.position.y = groundAt(w.position.x, w.position.z);
+      w.rotation.y = Math.atan2(dx, dz);
+      W.bob += dt * 6;
+      const sw = Math.sin(W.bob) * 0.45;
+      if (w.userData.legL){ w.userData.legL.rotation.x = sw; w.userData.legR.rotation.x = -sw; }
+      if (w.userData.armL){ w.userData.armL.rotation.x = -sw * 0.5; w.userData.armR.rotation.x = sw * 0.45; }
+    }
+  }
+  // hens peck and shuffle about their patch
+  for (const hen of HENS){
+    const H = hen.userData.hen;
+    H.t += dt;
+    if (H.t > 2.6){
+      H.t = 0;
+      hen.position.x = H.home[0] + (Math.random() - 0.5) * 1.6;
+      hen.position.z = H.home[1] + (Math.random() - 0.5) * 1.6;
+      hen.rotation.y = Math.random() * Math.PI * 2;
+    }
+    hen.position.y = Math.abs(Math.sin(H.t * 7)) * 0.02;
+  }
+  // the first dog tags along behind the mukhiya, then loses interest and goes home
+  const dg = DOGS[0];
+  if (dg){
+    const D = dg.userData.dog;
+    D.t += dt;
+    const ddx = player.x - dg.position.x, ddz = player.z - dg.position.z;
+    const dd = Math.hypot(ddx, ddz);
+    if (dd < 10 && dd > 1.8 && D.t > 0.5){
+      dg.position.x += ddx / dd * 1.7 * dt;
+      dg.position.z += ddz / dd * 1.7 * dt;
+      dg.rotation.y = Math.atan2(ddx, ddz);
+      dg.position.y = Math.abs(Math.sin(D.t * 9)) * 0.03;
+      D.near = true;
+    } else if (dd >= 10 || D.t > 14){
+      const hx = D.home[0] - dg.position.x, hz = D.home[1] - dg.position.z, hd = Math.hypot(hx, hz) || 1;
+      dg.position.x += hx / hd * 0.9 * dt; dg.position.z += hz / hd * 0.9 * dt;
+      dg.rotation.y = Math.atan2(hx, hz);
+      if (D.t > 14) D.t = 0;
+    }
+  }
+  // reactions: a passer-by turns to the mukhiya and greets him
+  passCool -= dt;
+  if (passCool <= 0 && G.mode === 'play'){
+    for (const c of ambient.children){
+      if (!c.userData.walk && !c.userData.idle) continue;
+      const dx = player.x - c.position.x, dz = player.z - c.position.z;
+      if (Math.hypot(dx, dz) < 3.2){
+        c.rotation.y = Math.atan2(dx, dz);
+        if (Math.random() < 0.45){
+          const line = PASS_LINES[Math.floor(Math.random() * PASS_LINES.length)];
+          speak(line, 'chaprasi');
+          elToast.textContent = line;
+          elToast.hidden = false;
+          clearTimeout(passCool._t);
+          passCool._t = setTimeout(() => { if (G.phase === 'idle') elToast.hidden = true; }, 1800);
+        }
+        passCool = 14;
+        break;
+      }
+    }
+  }
+}
+
 // what the money actually leaves behind: called the moment a work is paid for
 const builtWorks = {};
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a917f, roughness: 0.95 });
@@ -969,12 +1156,17 @@ village.add(makeCycle(-7.0, -12.2, Math.PI/2 - 0.1));
 // animals about their business
 village.add(makeGoat(-4.6, 9.4, 0.5));
 village.add(makeGoat(5.2, -6.0, -2.2, 0x8a6f4e));
-village.add(makeHen(2.6, 12.0, 0.3));
-village.add(makeHen(3.4, 12.9, -1.1));
-village.add(makeHen(2.0, 13.6, 2.0));
-village.add(makeHen(4.6, 3.2, 0.8));
-village.add(makeDog(2.4, 8.2, 1.4));
-village.add(makeDog(-3.2, -2.0, -0.6));
+const HENS = [], DOGS = [];
+for (const [hx, hz, hr] of [[2.6, 12.0, 0.3], [3.4, 12.9, -1.1], [2.0, 13.6, 2.0], [4.6, 3.2, 0.8]]){
+  const hen = makeHen(hx, hz, hr);
+  hen.userData.hen = { home: [hx, hz], t: Math.random() * 2.4 };
+  HENS.push(hen); village.add(hen);
+}
+for (const [dx2, dz2, dr] of [[2.4, 8.2, 1.4], [-3.2, -2.0, -0.6]]){
+  const d = makeDog(dx2, dz2, dr);
+  d.userData.dog = { home: [dx2, dz2], t: Math.random() * 2 };
+  DOGS.push(d); village.add(d);
+}
 
 // litter and grass over the whole map
 village.add(makeLitter());
@@ -1656,6 +1848,7 @@ function populateQueue(){
     const sx = s[0] + (Math.random() - 0.5) * 0.6, sz = s[1] + (Math.random() - 0.5) * 0.6;
     const v = spawnVillager(k, [sx, sz]);
     v.position.y = groundAt(sx, sz);
+    bakeSolid(v);                       // the queue only stands there: one mesh per material
     v.rotation.y = Math.PI + (Math.random() - 0.5) * 0.8;
     v.userData.idle = true;
   });
@@ -1818,7 +2011,10 @@ function finishTask(){
   showCard();
 }
 
-elAct.addEventListener('pointerdown', e => { if (G.task) { G.task.holding = 0.0001; e.stopPropagation(); } });
+elAct.addEventListener('pointerdown', e => {
+  if (G.task) { G.task.holding = 0.0001; e.stopPropagation(); return; }
+  if (ARGUE && !ARGUE.done && elActLabel.textContent === 'बीच में पड़ीं') settleArgument();
+});
 elAct.addEventListener('pointerup', () => { if (G.task) G.task.holding = 0; });
 elAct.addEventListener('pointercancel', () => { if (G.task) G.task.holding = 0; });
 
@@ -2097,9 +2293,9 @@ function updateGame(dt, t){
     const u = c.userData;
     if (!u.idle) continue;
     u.bob += dt * 1.4;
-    u.armL.rotation.x = Math.sin(u.bob) * 0.06;
-    u.armR.rotation.x = -Math.sin(u.bob) * 0.06;
-    u.body.position.y = Math.sin(u.bob * 1.3) * 0.012;
+    if (u.armL) u.armL.rotation.x = Math.sin(u.bob) * 0.06;
+    if (u.armR) u.armR.rotation.x = -Math.sin(u.bob) * 0.06;
+    if (u.body) u.body.position.y = Math.sin(u.bob * 1.3) * 0.012;
   }
 }
 // the camera gets its own shot while somebody is talking, wherever the player has wandered to
@@ -2128,6 +2324,12 @@ window.__gameUpdate = updateGame;
 window.__game = { G, startRound, populateQueue, showCard, choose, endRound, buildWork, startDay };
 
 // boot straight into a round once the player starts walking
+function initAmbient(){
+  walkers = [makeWalker('chaprasi', 2.2, 22.0, -1.6, -6.0), makeWalker('ladka', -2.4, -12.0, 1.8, 16.0)];
+  startArgument();
+}
+initAmbient();
+
 const _startBtn = document.getElementById('start');
 if (_startBtn) _startBtn.addEventListener('click', () => { setTimeout(() => { startRound(); populateQueue(); }, 60); });
 
@@ -2342,6 +2544,7 @@ function tick(){
     }
   }
 
+  if (G.mode !== 'end'){ updateAmbient(dt); updateArgument(dt); }
   const dust = scene.getObjectByName('dust');
   if (dust){ dust.rotation.y = t * 0.006; dust.position.y = Math.sin(t * 0.25) * 0.25; }
 
