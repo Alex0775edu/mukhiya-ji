@@ -34,9 +34,12 @@ Helping someone raises their standing with you; refusing them or siding against 
 
 ## 3D build (`/v3d/`)
 
-Phase 1: a walkable village in three.js — houses with roofs and shadows, the chaupal, handpump, poles and wires, fields, the pond, and the mukhiya in third person.
+Phase 1: a walkable village in three.js — one kaccha lane with houses either side, courtyards and huts between them, the chaupal closing the far end, a well, handpumps, charpais, bullock carts, haystacks, poles and sagging wires, goats, hens and dogs, fields, the pond, and the mukhiya in third person.
 
 - **Controls:** `W A S D` or arrow keys to walk, `Shift` to hurry, drag the mouse to swing the camera. On a phone, the on-screen joystick walks and a drag turns the camera.
+- **Collision:** the mukhiya is stopped by every house and plinth, wall, chaupal platform and post, well, handpump, tree, haystack, cart, hut, cycle and pole — 25 box solids and 33 round ones. He slides along a wall rather than sticking, and pops out if he ever ends up inside geometry.
+- **Camera:** pulls in and rises over a wall rather than passing through it.
+- **Performance:** the static village is baked into one mesh per material, so the whole scene draws in about 80 calls (down from 338). 84 fps was measured on a mid-range phone; a headless software-rendered browser manages about 22 fps, which is the floor, not the target.
 - Not yet in 3D: the demand loop, the cast, the izzat system. Those live in the 2D build for now.
 
 ## Stack
