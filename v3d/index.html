@@ -896,6 +896,37 @@ village.add(makeHut(-13.0, -20.0, 2.3, 0.15));
 village.add(makeHut(-30, 24, 2.4, 0.4));
 village.add(makeHut(28, -30, 2.2, -0.3));
 
+// what the money actually leaves behind: called the moment a work is paid for
+const builtWorks = {};
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a917f, roughness: 0.95 });
+function buildWork(kind){
+  if (builtWorks[kind]) return;
+  builtWorks[kind] = true;
+  if (kind === 'well'){
+    village.add(makeWell(-3.4, 6.6));
+    village.add(makeCharpai(-1.4, 7.4, 0.3));
+  } else if (kind === 'lane'){
+    const g = new THREE.Group();
+    g.add(box(4.4, 0.07, 17.0, stoneMat, 0, 0.035, 2.5));
+    for (let i = 0; i < 9; i++) g.add(box(4.2, 0.02, 0.06, new THREE.MeshStandardMaterial({ color: 0x7d7466, roughness: 1 }), 0, 0.075, -5.5 + i * 1.9));
+    village.add(g);
+  } else if (kind === 'school'){
+    // new tiles stacked by the school door, and a patched roof sheet
+    const g = new THREE.Group();
+    for (let i = 0; i < 5; i++) g.add(box(1.5, 0.07, 0.9, new THREE.MeshStandardMaterial({ color: 0xa8583c, roughness: 0.9 }), 6.4, 0.05 + i * 0.07, 8.2));
+    g.add(box(3.4, 0.10, 2.0, new THREE.MeshStandardMaterial({ color: 0xa8583c, roughness: 0.9 }), 8.6, 3.6, 8.0));
+    village.add(g);
+  }
+  if (CALLBACKS[kind]) G.callbacks.push(kind);
+}
+
+// a villager brings up what the mukhiya did earlier, once a day at most
+const CALLBACKS = {
+  well:  { who: 'सुनीता देवी', line: 'कुआँ बनल बा — अब पोखरा तक नइखे जाए के पड़त।' },
+  lane:  { who: 'गली के लोग', line: 'पक्का रस्ता बनल बा, चप्पल में कीचड़ नइखे लागत।' },
+  school: { who: 'मास्टर साहेब', line: 'स्कूल के छत ठीक भइल — लइकन अब बरखा में नइखे बंद होत।' }
+};
+
 // the edge of the village: a low earthen bund (medh) at the painted edge, so the stop is visible
 function makeBoundary(){
   const g = new THREE.Group();
@@ -1330,7 +1361,8 @@ const G = {
   mode: 'idle', izzat: 70, money: 6000, timeLeft: DAY_SECONDS, rel: {},
   order: [], at: 0, current: null, villager: null, phase: 'idle', timer: 0,
   lastResult: '', peak: 70,
-  day: 1, works: {}, used: {}, doneToday: 0, allies: 0, onceUsed: 0, dayMoves: [], history: [], task: null, actionDone: false, warned: false
+  day: 1, works: {}, used: {}, doneToday: 0, allies: 0, onceUsed: 0, dayMoves: [], history: [], task: null, actionDone: false, warned: false,
+  callbacks: [], saidToday: false
 };
 const castGroup = new THREE.Group();
 scene.add(castGroup);
@@ -1523,7 +1555,8 @@ function startCampaign(){
   (window.__gameLog = window.__gameLog || []).push({ev:'campaign'});
   G.mode = 'play'; G.izzat = 70; G.money = 6000; G.peak = 70;
   G.rel = {}; for (const k in CAST) G.rel[k] = 45;
-  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1;
+  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false;
+  for (const k in builtWorks) delete builtWorks[k];
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
   startDay(1);
@@ -1535,7 +1568,7 @@ function startDay(n){
   G.day = n;
   G.timeLeft = DAY_SECONDS;
   if (n > 1) G.money += DAY_INCOME;          // the village pays its lagaan overnight
-  G.doneToday = 0; G.dayMoves = []; G.warned = false;
+  G.doneToday = 0; G.dayMoves = []; G.warned = false; G.saidToday = false;
   const story = DEMANDS.filter(d => d.day === n && !G.used[d.t]);
   const pool = shuffled(DEMANDS.filter(d => !d.day && !G.used[d.t]));
   const order = [];
@@ -1587,7 +1620,12 @@ function showCard(){
   const who = Array.isArray(d.who) ? d.who.join(' · ') : d.who;
   elCardWho.textContent = who;
   elCardRole.textContent = (CAST[Array.isArray(d.p) ? d.p[0] : d.p] || {}).role || '';
-  elCardLine.textContent = d.line;
+  let cbLine = '';
+  if (!G.saidToday && G.callbacks.length){
+    const cb = CALLBACKS[G.callbacks[0]];
+    if (cb){ cbLine = cb.who + ': “' + cb.line + '”'; G.saidToday = true; }
+  }
+  elCardLine.innerHTML = (cbLine ? '<span style="display:block;color:#c8b48a;font-size:11.5px;margin-bottom:6px">' + cbLine + '</span>' : '') + d.line;
   elCardOpts.innerHTML = '';
   // the irreversible choice of the card: the strongest option, marked for the player
   let onceIdx = -1, bestGain = 0;
@@ -1774,7 +1812,7 @@ function choose(i){
   // money spent on a public work leaves something standing
   if (cost >= 1000 && /कुआँ|नहर|स्कूल|रस्ता|सड़क|चबूतरा|पक्का/.test(o.t)){
     const k = /कुआँ/.test(o.t) ? 'well' : (/स्कूल/.test(o.t) ? 'school' : 'lane');
-    if (!G.works[k]){ G.works[k] = true; }
+    if (!G.works[k]){ G.works[k] = true; buildWork(k); }
   }
   syncHud();
   elCard.hidden = true;
@@ -1976,7 +2014,7 @@ function gameShot(){
 }
 window.__gameShot = gameShot;
 window.__gameUpdate = updateGame;
-window.__game = { G, startRound, populateQueue, showCard, choose, endRound };
+window.__game = { G, startRound, populateQueue, showCard, choose, endRound, buildWork, startDay };
 
 // boot straight into a round once the player starts walking
 const _startBtn = document.getElementById('start');
