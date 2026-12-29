@@ -251,6 +251,12 @@ function paintGround(){
     g.fillStyle = rnd() > 0.5 ? 'rgba(140,120,86,.18)' : 'rgba(206,190,156,.16)';
     g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
   }
+  // worn patches and dry grass, heavier near the lane where feet and carts go
+  for (let i = 0; i < 900; i++){
+    const x = rnd()*2048, y = rnd()*2048, r = 6 + rnd()*26;
+    g.fillStyle = rnd() > 0.45 ? 'rgba(120,104,74,.14)' : 'rgba(196,180,146,.14)';
+    g.beginPath(); g.ellipse(x, y, r, r * (0.4 + rnd()*0.7), rnd()*3, 0, Math.PI*2); g.fill();
+  }
   // low scrub and grass patches
   for (let i = 0; i < 300; i++){
     const x = rnd()*2048, y = rnd()*2048, r = 14 + rnd()*46;
@@ -307,7 +313,7 @@ function paintGround(){
 }
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(SIZE, SIZE, 1, 1),
-  new THREE.MeshStandardMaterial({ map: paintGround(), bumpMap: TEX.dirt, bumpScale: 0.05, roughness: 0.98, metalness: 0, color: 0xe6dcc8 })
+  new THREE.MeshStandardMaterial({ map: paintGround(), bumpMap: TEX.dirt, bumpScale: 0.085, roughness: 0.98, metalness: 0, color: 0xe6dcc8 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -536,6 +542,68 @@ function scatterGrass(){
   }
   inst.castShadow = true; inst.receiveShadow = true;
   return inst;
+}
+
+
+/* ---------------- draw-call diet: bake the static village into one mesh per material ---------------- */
+function mergeGeos(list){
+  let vCount = 0, iCount = 0;
+  for (const g of list){
+    vCount += g.attributes.position.count;
+    iCount += g.index ? g.index.count : g.attributes.position.count;
+  }
+  const pos = new Float32Array(vCount * 3), nor = new Float32Array(vCount * 3), uv = new Float32Array(vCount * 2);
+  const idx = new Uint32Array(iCount);
+  let vo = 0, io = 0;
+  for (const g of list){
+    const pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv;
+    pos.set(pa.array, vo * 3);
+    if (na) nor.set(na.array, vo * 3);
+    if (ua) uv.set(ua.array, vo * 2);
+    if (g.index){
+      const ia = g.index.array;
+      for (let i = 0; i < ia.length; i++) idx[io + i] = ia[i] + vo;
+      io += ia.length;
+    } else {
+      for (let i = 0; i < pa.count; i++) idx[io + i] = vo + i;
+      io += pa.count;
+    }
+    vo += pa.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  return out;
+}
+// same-looking materials built inline still merge together: key on what they look like
+function matKey(m){
+  return [m.type, m.color ? m.color.getHexString() : '', m.map ? m.map.uuid : '-',
+          m.roughness, m.metalness, m.flatShading ? 'f' : ''].join('|');
+}
+function mergeStatic(root){
+  root.updateMatrixWorld(true);
+  const groups = new Map();
+  const drop = [];
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    const k = matKey(o.material);
+    if (!groups.has(k)) groups.set(k, { mat: o.material, geos: [] });
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    groups.get(k).geos.push(g);
+    drop.push(o);
+  });
+  const baked = new THREE.Group();
+  baked.name = 'village-baked';
+  for (const { mat, geos } of groups.values()){
+    const m = new THREE.Mesh(mergeGeos(geos), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    baked.add(m);
+  }
+  drop.forEach(o => { if (o.parent) o.parent.remove(o); });
+  return baked;
 }
 
 /* ---------------- solids: what the mukhiya cannot walk through ---------------- */
@@ -853,6 +921,8 @@ pond.rotation.x = -Math.PI/2; pond.position.set(-38, 0.03, 38);
 pond.receiveShadow = true;
 village.add(pond);
 
+scene.add(mergeStatic(village));
+
 // dust in the air
 {
   const n = 500, pos = new Float32Array(n*3);
@@ -1079,12 +1149,29 @@ function tick(){
   u.armL.rotation.x = -swing * 0.7; u.armR.rotation.x = swing * 0.4;
   u.body.position.y = moving ? Math.abs(Math.sin(player.bob)) * 0.045 : Math.sin(player.bob * 0.6) * 0.008;
 
-  // third-person camera
+  // third-person camera, pulled in when a wall is behind him
+  const camDirX = Math.sin(cam.yaw) * Math.cos(cam.pitch);
+  const camDirZ = Math.cos(cam.yaw) * Math.cos(cam.pitch);
+  let camDist = cam.dist;
+  for (let s = 0.9; s <= cam.dist; s += 0.3){
+    const px = player.x + camDirX * s, pz = player.z + camDirZ * s;
+    let hit = false;
+    for (let i = 0; i < SOLID_BOXES.length && !hit; i++){
+      const b = SOLID_BOXES[i];
+      if (Math.abs(px - b.x) < b.hx + 0.35 && Math.abs(pz - b.z) < b.hz + 0.35) hit = true;
+    }
+    for (let i = 0; i < SOLID_CIRCLES.length && !hit; i++){
+      const c = SOLID_CIRCLES[i];
+      if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.35) hit = true;
+    }
+    if (hit){ camDist = Math.max(2.4, s - 0.45); break; }
+  }
+  cam.cur = cam.cur === undefined ? camDist : cam.cur + (camDist - cam.cur) * Math.min(1, dt * (camDist < cam.cur ? 14 : 5));
   const off = new THREE.Vector3(
     Math.sin(cam.yaw) * Math.cos(cam.pitch),
     Math.sin(cam.pitch),
     Math.cos(cam.yaw) * Math.cos(cam.pitch)
-  ).multiplyScalar(cam.dist);
+  ).multiplyScalar(cam.cur);
   camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y, player.z + off.z), Math.min(1, dt * 7));
   camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15, player.z - Math.cos(cam.yaw) * 4.2);
 
