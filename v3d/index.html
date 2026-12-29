@@ -1361,7 +1361,7 @@ const G = {
   mode: 'idle', izzat: 70, money: 6000, timeLeft: DAY_SECONDS, rel: {},
   order: [], at: 0, current: null, villager: null, phase: 'idle', timer: 0,
   lastResult: '', peak: 70,
-  day: 1, works: {}, used: {}, doneToday: 0, allies: 0, onceUsed: 0, dayMoves: [], history: [], task: null, actionDone: false, warned: false,
+  day: 1, works: {}, used: {}, doneToday: 0, allies: 0, onceUsed: 0, dayMoves: [], history: [], task: null, actionDone: false, warned: false, shake: 0,
   callbacks: [], saidToday: false
 };
 const castGroup = new THREE.Group();
@@ -1415,6 +1415,7 @@ ui.innerHTML = `
 <div id="toast" hidden></div>
 <div id="endScreen" hidden>
   <h2 id="endTitle"></h2>
+  <div class="rule"></div>
   <p id="endLine"></p>
   <div id="endStats"></div>
   <div id="endPeople"></div>
@@ -1485,7 +1486,8 @@ body.card-open #hint{display:none}
 #card[hidden],#toast[hidden],#endScreen[hidden]{display:none!important}
 #endScreen{position:absolute;inset:0;background:rgba(12,10,8,.94);display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:10px;padding:22px;text-align:center;pointer-events:auto}
-#endScreen h2{margin:0;font-size:22px;color:#f6efdf;letter-spacing:.4px}
+#endScreen h2{margin:0;font-size:26px;color:#f6efdf;letter-spacing:.4px}
+#endScreen .rule{width:64px;height:1px;background:rgba(224,168,106,.6);margin:4px 0 6px}
 #endScreen .rule{width:54px;height:1px;background:rgba(242,232,213,.35);margin:2px 0 4px}
 #endScreen p{margin:0;font-size:12.5px;color:#cfc3ac;max-width:30em;line-height:1.55}
 #endStats{font-size:12.5px;color:#e9e1cf}
@@ -1555,7 +1557,7 @@ function startCampaign(){
   (window.__gameLog = window.__gameLog || []).push({ev:'campaign'});
   G.mode = 'play'; G.izzat = 70; G.money = 6000; G.peak = 70;
   G.rel = {}; for (const k in CAST) G.rel[k] = 45;
-  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false;
+  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false; G.decisions = [];
   for (const k in builtWorks) delete builtWorks[k];
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
@@ -1625,7 +1627,11 @@ function showCard(){
     const cb = CALLBACKS[G.callbacks[0]];
     if (cb){ cbLine = cb.who + ': “' + cb.line + '”'; G.saidToday = true; }
   }
-  elCardLine.innerHTML = (cbLine ? '<span style="display:block;color:#c8b48a;font-size:11.5px;margin-bottom:6px">' + cbLine + '</span>' : '') + d.line;
+  elCardLine.innerHTML = (cbLine
+    ? '<span style="display:block;color:#a89a7c;font-size:11px;line-height:1.5;margin:0 0 8px;padding:0 0 0 9px;' +
+      'border-left:2px solid rgba(224,168,106,.45);font-style:italic">— ' + cbLine + '</span>' +
+      '<span style="display:block;border-top:1px solid rgba(242,232,213,.10);margin:0 0 8px"></span>'
+    : '') + d.line;
   elCardOpts.innerHTML = '';
   // the irreversible choice of the card: the strongest option, marked for the player
   let onceIdx = -1, bestGain = 0;
@@ -1663,6 +1669,7 @@ function showCard(){
   }
   elCard.hidden = false;
   document.body.classList.add('card-open');
+  blip(660, 0.05);
   G.shotSince = performance.now();
   if (G.villager){
     if (!G.faceLight){
@@ -1821,10 +1828,40 @@ function choose(i){
   elToast.textContent = o.res;
   elToast.hidden = false;
   speak(o.res, Array.isArray(d.p) ? d.p[0] : d.p);
+  G.decisions = G.decisions || [];
+  G.decisions.push({ day: G.day, who: (CAST[d.c] || {}).name || (Array.isArray(d.p) ? d.p[0] : d.p) || '',
+                     t: o.t, gain: gain, once: !!o.once });
+  juice(gain, cost, Math.abs(gain) >= 4 || !!o.once);
   G.phase = 'leave';
   G.timer = 2.2;
   if (G.faceLight) G.faceLight.visible = false;
   if (G.izzat <= 0){ endDay(); }
+}
+
+function popNumber(text, color){
+  if (!G.villager) return;
+  const v = G.villager.position;
+  const p3 = new THREE.Vector3(v.x, 2.05, v.z);
+  p3.project(camera);
+  const x = (p3.x * 0.5 + 0.5) * innerWidth, y = (-p3.y * 0.5 + 0.5) * innerHeight;
+  const d = document.createElement('div');
+  d.textContent = text;
+  d.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;transform:translate(-50%,-50%);' +
+    'font:600 15px/1.2 inherit;color:' + color + ';text-shadow:0 2px 6px rgba(0,0,0,.85);' +
+    'pointer-events:none;z-index:9;transition:opacity .9s ease-out,transform .9s ease-out';
+  document.body.appendChild(d);
+  requestAnimationFrame(() => { d.style.opacity = '0'; d.style.transform = 'translate(-50%,-160%)'; });
+  setTimeout(() => d.remove(), 1000);
+}
+
+function juice(gain, cost, big){
+  if (gain > 0) { blip(520, 0.10); setTimeout(() => blip(720, 0.12), 90); }
+  else if (gain < 0) { blip(190, 0.16); setTimeout(() => blip(140, 0.20), 110); }
+  else blip(320, 0.10);
+  if (cost > 0) setTimeout(() => blip(260, 0.08), 200);
+  if (big) G.shake = 0.34;
+  if (gain !== 0) popNumber((gain > 0 ? '+' : '') + gain + ' इज़्ज़त', gain > 0 ? '#a8d18d' : '#e08a6a');
+  if (cost > 0) setTimeout(() => popNumber('−' + money(cost), '#e0b06a'), 130);
 }
 
 function refuse(cost){
@@ -1897,10 +1934,21 @@ function finish(won, why){
     : why + ' · इज़्ज़त ' + Math.round(G.izzat) + ' · साथी ' + al.length;
   document.getElementById('endStats').innerHTML =
     'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; पइसा <b>' + money(G.money) + '</b>';
+  const dec = (G.decisions || []).slice();
+  let key = '';
+  if (won){
+    const top = dec.slice().sort((a, b) => b.gain - a.gain).slice(0, 3);
+    key = '<div style="margin-top:6px;color:#cfc3ac;font-size:11.5px">ई तीन फैसला काम आइल:</div>' +
+      top.map(d => '<div style="font-size:11.5px;color:#b9ac93">दिन ' + d.day + ' · ' + d.who + ' — ' + d.t + '</div>').join('');
+  } else {
+    const worst = dec.slice().sort((a, b) => a.gain - b.gain)[0];
+    key = worst ? '<div style="margin-top:6px;color:#cfc3ac;font-size:11.5px">ई एक फैसला भारी पड़ल:</div>' +
+      '<div style="font-size:11.5px;color:#e0a86a">दिन ' + worst.day + ' · ' + worst.who + ' — ' + worst.t + ' (' + worst.gain + ' इज़्ज़त)</div>' : '';
+  }
   document.getElementById('endPeople').innerHTML =
     '<div>साथी: ' + (al.length ? al.map(a => CAST[a[0]].name).join(', ') : 'कोई नइखे') + '</div>' +
     '<div>खिलाफ: ' + (foes.length ? foes.map(a => CAST[a[0]].name).join(', ') : 'कोई नइखे') + '</div>' +
-    '<div>' + (Object.keys(G.works).length ? 'बनल काम: ' + Object.keys(G.works).map(k => WORKS[k].label).join(', ') : 'कोई काम नइखे बनल') + '</div>';
+    '<div>' + (Object.keys(G.works).length ? 'बनल काम: ' + Object.keys(G.works).map(k => WORKS[k].label).join(', ') : 'कोई काम नइखे बनल') + '</div>' + key;
   document.getElementById('again').textContent = 'फेर खेलीं';
   elEnd.hidden = false;
   speak(won ? 'गाँव खुश बा, मुखिया जी।' : 'गाँव ने मुँह फेर लिहल।', 'maai');
@@ -2234,6 +2282,11 @@ function tick(){
   const dust = scene.getObjectByName('dust');
   if (dust){ dust.rotation.y = t * 0.006; dust.position.y = Math.sin(t * 0.25) * 0.25; }
 
+  if (G.shake > 0.001){
+    camera.position.x += (Math.random() - 0.5) * G.shake * 0.55;
+    camera.position.y += (Math.random() - 0.5) * G.shake * 0.45;
+    G.shake *= 0.86;
+  }
   renderer.render(scene, camera);
 
   fpsAcc += rdt; fpsN++;
