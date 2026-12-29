@@ -1283,8 +1283,9 @@ function makeVillager(key){
     const brow = box(0.046, 0.015, 0.012, eyeMat, s * 0.038, 1.866, 0.092, false); brow.rotation.z = -s * 0.12; body.add(brow);
   }
   if (st.female){
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.108, 12, 10, 0, Math.PI*2, 0, Math.PI*0.62), head);
-    hair.position.y = 1.878; hair.castShadow = true; body.add(hair);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.100, 12, 10, 0, Math.PI*2, 0, Math.PI*0.66), head);
+    // pushed back and up so the face stays clear: the hair reaches z +0.065, the eyes sit at z 0.090
+    hair.position.set(0, 1.888, -0.035); hair.castShadow = true; body.add(hair);
     const sari = box(0.30, 0.5, 0.06, top, 0, 1.45, 0.16, false); sari.rotation.z = 0.2; body.add(sari);
   } else if (st.head){
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.112, 0.1, 14), head);
@@ -1509,6 +1510,7 @@ function showCard(){
   }
   elCard.hidden = false;
   document.body.classList.add('card-open');
+  G.shotSince = performance.now();
   if (G.villager){
     if (!G.faceLight){
       G.faceLight = new THREE.PointLight(0xffe9c9, 1.15, 3.2, 2);
@@ -1669,12 +1671,13 @@ function gameShot(){
   const face = new THREE.Vector3(a.x, 1.56, a.z);
   // one shot whatever the approach: the camera goes on the mukhiya's side of the speaker,
   // never further than 5.2 m out, so the speaker's face stays readable.
-  const camDist = Math.min(5.2, Math.max(3.0, dist + 1.6));
+  const portrait = innerWidth / innerHeight < 1;
+  const camDist = Math.min(portrait ? 6.0 : 5.2, Math.max(portrait ? 3.6 : 3.0, (dist + 1.6) * (portrait ? 1.15 : 1)));
   const shoulder = dist <= 4.2 ? 1.0 : 0.8;
   return {
     pos: new THREE.Vector3(a.x + ux * camDist + px * shoulder, 1.62, a.z + uz * camDist + pz * shoulder),
     look: new THREE.Vector3(a.x, 1.58, a.z),
-    fov: 44
+    fov: portrait ? 56 : 46
   };
 }
 window.__gameShot = gameShot;
@@ -1867,10 +1870,10 @@ function tick(){
   cam.pitchCur = cam.pitchCur === undefined ? want.pitch : cam.pitchCur + (want.pitch - cam.pitchCur) * Math.min(1, dt * 6);
   const shot = window.__gameShot ? window.__gameShot() : null;
   if (shot){
-    if (window.__shotSnap){ camera.position.copy(shot.pos); camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shotSnap = false; }
-    camera.position.lerp(shot.pos, Math.min(1, dt * 4));
+    const talking = G.phase === 'talking';
+    camera.position.lerp(shot.pos, Math.min(1, dt * (talking ? 3.0 : 5.0)));
     if (Math.abs(camera.fov - shot.fov) > 0.05){
-      camera.fov += (shot.fov - camera.fov) * Math.min(1, dt * 4);
+      camera.fov += (shot.fov - camera.fov) * Math.min(1, dt * 3.0);
       camera.updateProjectionMatrix();
     }
     camera.lookAt(shot.look);
