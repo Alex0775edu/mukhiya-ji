@@ -3,7 +3,7 @@
 A browser game about being the village headman of **Bhimpura No. 1, Barwan Ratti Patti, Ballia, Uttar Pradesh**.
 
 - **Play (2D, the current build):** https://alex0775edu.github.io/mukhiya-ji/
-- **3D build (in progress, phase 1):** https://alex0775edu.github.io/mukhiya-ji/v3d/
+- **3D build (in progress, realism pass):** https://alex0775edu.github.io/mukhiya-ji/v3d/
 
 ## What it is
 
