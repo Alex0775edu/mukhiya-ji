@@ -499,6 +499,8 @@ function makeWire(a, b, sag){
 
 /* ---------------- village props ---------------- */
 function makeCharpai(x, z, rot){
+  // a charpai is knee-high: solid, so he walks round it instead of through the weave
+  solidFromFootprint(x, z, 1.9, 0.93, rot || 0, 0.06);
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rot || 0;
   const frame = new THREE.MeshStandardMaterial({ color: 0x7a5734, roughness: 0.9 });
@@ -705,6 +707,7 @@ function makeLitter(){
 
 // cow dung cakes slapped on a wall to dry, and a stack of them
 function makeDungCakes(x, z, rotY){
+  // ankle-high patties: steppable, so no solid
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0;
   const cake = new THREE.MeshStandardMaterial({ color: 0x6d5a3c, roughness: 1 });
   for (let i = 0; i < 6; i++){
@@ -1917,8 +1920,12 @@ function tick(){
       Math.cos(cam.yaw) * Math.cos(cam.pitchCur)
     ).multiplyScalar(cam.cur);
     const py = player.y || 0;
-    camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y + py * 0.85, player.z + off.z), Math.min(1, dt * 7));
-    camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15 + py * 0.85, player.z - Math.cos(cam.yaw) * 4.2);
+    // in landscape the card docks on the right, so swing the view a little left: the mukhiya
+    // always ends up on the side of the screen the card is not covering
+    const bias = (elCard && !elCard.hidden && innerWidth / innerHeight >= 1) ? 1.55 : 0;
+    const bx = Math.cos(cam.yaw) * bias, bz = -Math.sin(cam.yaw) * bias;
+    camera.position.lerp(new THREE.Vector3(player.x + off.x + bx * 0.35, 1.5 + off.y + py * 0.85, player.z + off.z + bz * 0.35), Math.min(1, dt * 7));
+    camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2 + bx, 1.15 + py * 0.85, player.z - Math.cos(cam.yaw) * 4.2 + bz);
     if (Math.abs(camera.fov - 58) > 0.05){
       camera.fov += (58 - camera.fov) * Math.min(1, dt * 4);
       camera.updateProjectionMatrix();
