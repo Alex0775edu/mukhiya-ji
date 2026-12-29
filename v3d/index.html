@@ -85,10 +85,10 @@
       <li>काम बनावल: जइसे पक्की सड़क। ऊ हर रात इज़्ज़त देला। काम खुद करीं त पइसा ना लागी, काम तबो बनेला</li>
     </ul>
     <p id="bootNote" hidden></p>
-    <div class="selLabel" id="charLabel" hidden>मुखिया चुनीं</div>
-    <div id="charRow" class="row" hidden></div>
-    <div class="selLabel" id="modeLabel" hidden>खेल चुनीं</div>
-    <div id="modeRow" class="row" hidden></div>
+    <div class="selLabel" id="charLabel">मुखिया चुनीं</div>
+    <div id="charRow" class="row"></div>
+    <div class="selLabel" id="modeLabel">खेल चुनीं</div>
+    <div id="modeRow" class="row"></div>
     <button id="start">खेलीं</button>
   </div>
 </div>
@@ -1029,11 +1029,15 @@ function startArgument(){
 function updateArgument(dt){
   if (ARGUE.done || !ARGUE.a) return;
   ARGUE.t += dt;
-  if (ARGUE.t > 3.4){
+  // they bicker only when the mukhiya is close enough to hear it, and never over a card or a job
+  const argDist = Math.hypot(player.x - ARGUE.at[0], player.z - ARGUE.at[1]);
+  const inEarshot = argDist < 13 && G.mode === 'play' && !G.task && document.getElementById('card').hidden;
+  if (ARGUE.t > 9 && inEarshot){
     ARGUE.t = 0;
     const who = ARGUE.turn++ % 2 === 0 ? ARGUE.a : ARGUE.b;
-    const line = ARGUE.lines[(ARGUE.turn + 1) % ARGUE.lines.length];
-    speak(line, 'ramdin');
+    const li = ARGUE.turn % ARGUE.lines.length;
+    const line = ARGUE.lines[li];
+    speak(line, 'ramdin', 'arg' + (li + 1), 0);
     elToast.textContent = line;
     elToast.hidden = false;
     { const t = elToast.textContent; setTimeout(() => { if (elToast.textContent === t) elToast.hidden = true; }, 2400); }
@@ -1128,15 +1132,17 @@ function updateAmbient(dt){
   }
   // reactions: a passer-by turns to the mukhiya and greets him
   passCool -= dt;
-  if (passCool <= 0 && G.mode === 'play'){
+  const cardUp = !document.getElementById('card').hidden;
+  if (passCool <= 0 && G.mode === 'play' && !G.task && !cardUp && G.phase !== 'talking'){
     for (const c of ambient.children){
       if (!c.userData.walk && !c.userData.idle) continue;
       const dx = player.x - c.position.x, dz = player.z - c.position.z;
       if (Math.hypot(dx, dz) < 6.0){
         c.rotation.y = Math.atan2(dx, dz);
         if (Math.random() < 0.8){
-          const line = PASS_LINES[Math.floor(Math.random() * PASS_LINES.length)];
-          speak(line, 'chaprasi');
+          const li = Math.floor(Math.random() * PASS_LINES.length);
+          const line = PASS_LINES[li];
+          speak(line, 'chaprasi', 'pass' + (li + 1), 0);
           elToast.textContent = line;
           elToast.hidden = false;
           clearTimeout(passCoolTimer);
@@ -1879,8 +1885,14 @@ body.card-open #hint{display:none}
 #cardOpts button:active{background:rgba(242,232,213,.16)}
 #cardOpts button .cost{display:block;font-size:10.5px;color:#b9ac93;margin-top:3px}
 #cardOpts button.poor{opacity:.45}
-#toast{position:absolute;left:8px;right:8px;bottom:12px;background:rgba(18,14,11,.88);border-radius:12px;
-  padding:10px 12px;font-size:12.5px;line-height:1.5;color:#e9e1cf;border:1px solid rgba(242,232,213,.16)}
+/* the toast lives at the top: it must never cover the card's choices or the joystick */
+#toast{position:absolute;left:8px;right:8px;top:calc(120px + env(safe-area-inset-top));background:rgba(18,14,11,.94);border-radius:12px;
+  padding:9px 12px;font-size:12.5px;line-height:1.5;color:#e9e1cf;border:1px solid rgba(242,232,213,.16);text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.45)}
+@media (orientation:landscape){
+  #toast{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:150px;right:auto;
+    width:min(40vw,320px);text-align:left}
+}
 #card[hidden],#toast[hidden],#endScreen[hidden]{display:none!important}
 #endScreen{position:absolute;inset:0;background:rgba(8,6,5,.985);display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:10px;padding:22px;text-align:center;pointer-events:auto}
@@ -1952,33 +1964,53 @@ function preloadVoice(keys){
   }
 }
 
-function playVoiceFile(key, onDone){
+const VOICE = { now: null, busy: false, prio: 0, timer: null };
+function voiceRelease(){
+  clearTimeout(VOICE.timer);
+  VOICE.now = null; VOICE.busy = false; VOICE.prio = 0;
+  duckMusic(false);
+}
+function voiceStop(){
+  if (VOICE.now){ try { VOICE.now.pause(); VOICE.now.currentTime = 0; } catch (e) {} }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  voiceRelease();
+}
+/* one line at a time. prio 0 is a greeting or village chatter: dropped if anything is already
+   speaking. prio 2 belongs to the moment (a demand, a result, the day's close) and takes the channel. */
+function voiceClaim(prio, ms){
+  if (VOICE.busy && prio <= VOICE.prio) return false;
+  voiceStop();
+  VOICE.busy = true; VOICE.prio = prio;
+  clearTimeout(VOICE.timer);
+  VOICE.timer = setTimeout(voiceRelease, ms || 9000);   // a clip that never fires 'ended' cannot hold the channel
+  duckMusic(true);
+  return true;
+}
+function playVoiceFile(key, onDone, prio){
   const a = VOICE_CACHE[key];
   if (!a || !voiceOn) return false;
-  if (VOICE_READY[key] === false) return false;      // the file itself failed: let the browser voice cover it
-  try {
-    if (voiceNow && voiceNow !== a){ voiceNow.pause(); voiceNow.currentTime = 0; }
-    a.volume = 1;
-    voiceNow = a;
-    duckMusic(true);
-    a.onended = () => { duckMusic(false); if (onDone) onDone(); };
-    const go = () => {
-      try {
-        const pr = a.play();
-        if (pr && pr.catch) pr.catch(() => { duckMusic(false); if (onDone) onDone(); });
-      } catch (e) { duckMusic(false); }
-    };
-    if (VOICE_READY[key] || a.readyState >= 2){
-      a.currentTime = 0;
-      go();
-    } else {
-      // the clip exists but is still buffering: start it the moment it can play, do not hand the line to the browser voice
-      const once = () => { a.removeEventListener('canplay', once); a.currentTime = 0; go(); };
-      a.addEventListener('canplay', once);
-      try { a.load(); } catch (e) {}
-    }
-    return true;
-  } catch (e) { return false; }
+  if (VOICE_READY[key] === false) return false;      // the file itself failed: the caller may fall back
+  if (!voiceClaim(prio === undefined ? 2 : prio, 12000)) return false;
+  VOICE.now = a;
+  a.volume = 1;
+  a.onended = () => { if (VOICE.now === a) voiceRelease(); if (onDone) onDone(); };
+  a.onerror = () => { if (VOICE.now === a) voiceRelease(); if (onDone) onDone(); };
+  const go = () => {
+    try {
+      const pr = a.play();
+      if (pr && pr.catch) pr.catch(() => { if (VOICE.now === a) voiceRelease(); if (onDone) onDone(); });
+    } catch (e) { if (VOICE.now === a) voiceRelease(); }
+  };
+  if (VOICE_READY[key] || a.readyState >= 2){
+    a.currentTime = 0;
+    go();
+  } else {
+    // the clip exists but is still buffering: start it the moment it can play, do not hand the line to the browser voice
+    const once = () => { a.removeEventListener('canplay', once); a.currentTime = 0; go(); };
+    a.addEventListener('canplay', once);
+    try { a.load(); } catch (e) {}
+  }
+  return true;
 }
 function syncSoundBtn(){
   const b = document.getElementById('sndBtn');
@@ -2069,7 +2101,8 @@ document.getElementById('sndBtn').addEventListener('click', () => {
   syncSoundBtn();
   if (!voiceOn){
     try { speechSynthesis.cancel(); } catch (e) {}
-    if (voiceNow){ try { voiceNow.pause(); } catch (e) {} }
+    if (VOICE.now){ try { VOICE.now.pause(); } catch (e) {} }
+    voiceRelease();
     if (MUSIC_STATE.el) MUSIC_STATE.el.volume = 0;
     if (RADIO.videoId){
       RADIO.mutedSrc = document.getElementById('rpFrame').innerHTML;
@@ -2086,25 +2119,25 @@ document.getElementById('sndBtn').addEventListener('click', () => {
     duckMusic(false);
   }
 });
-function speak(text, who, key){
+function speak(text, who, key, prio){
   if (!voiceOn) return;
+  prio = prio === undefined ? 2 : prio;
   const k = key && VOICE_FILES[key] ? key : null;
-  if (k && playVoiceFile(k)) return;
+  if (k && playVoiceFile(k, null, prio)) return;
+  // no clip for this line: the browser voice covers it only when the line belongs to the moment.
+  // village chatter with no clip stays silent rather than talking over the card in a robot voice.
+  if (prio <= 0) return;
   if (!window.speechSynthesis) return;
+  if (!voiceClaim(prio, 9000)) return;
   try {
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const st = CAST[who] || {};
     u.lang = 'hi-IN'; u.pitch = st.pitch || 1; u.rate = st.rate || 1;
     const hi = speechSynthesis.getVoices().find(v => /hi|Hindi/i.test(v.lang + v.name));
     if (hi) u.voice = hi;
-    duckMusic(true);
-    u.onend = () => duckMusic(false);
-    u.onerror = () => duckMusic(false);
-    clearTimeout(speak._t);
-    speak._t = setTimeout(() => duckMusic(false), 9000);   // never stay ducked if the engine goes quiet
+    u.onend = voiceRelease; u.onerror = voiceRelease;
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) { voiceRelease(); }
 }
 
 let audioCtx = null;
@@ -2996,7 +3029,15 @@ let realPrev = (typeof performance !== 'undefined' ? performance.now() : Date.no
 let fpsAcc = 0, fpsN = 0, fpsShown = 0;
 const fpsEl = document.getElementById('fps');
 
+const frameErrSeen = {};
+function frameError(where, e){
+  // log the first one of each kind, keep drawing: a freeze on a phone is the worst failure there is
+  if (!frameErrSeen[where]){ frameErrSeen[where] = true; try { console.error('[frame] ' + where, e && (e.stack || e.message || e)); } catch (x) {} }
+}
 function tick(){
+  try { tickBody(); } catch (e) { frameError('frame', e); requestAnimationFrame(tick); }
+}
+function tickBody(){
   const dt = Math.min(0.05, clock.getDelta());
   const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
   let rdt = (nowMs - realPrev) / 1000; realPrev = nowMs;
@@ -3050,7 +3091,7 @@ function tick(){
   u.legL.rotation.x = swing; u.legR.rotation.x = -swing;
   u.armL.rotation.x = -swing * 0.7; u.armR.rotation.x = swing * 0.4;
   u.body.position.y = moving ? Math.abs(Math.sin(player.bob)) * 0.045 : Math.sin(player.bob * 0.6) * 0.008;
-  if (window.__gameUpdate) window.__gameUpdate(rdt, t);
+  if (window.__gameUpdate){ try { window.__gameUpdate(rdt, t); } catch (e) { frameError('game', e); } }
 
   // third-person camera, pulled in when a wall is behind him
   const want = solveCamera();
@@ -3084,7 +3125,10 @@ function tick(){
     }
   }
 
-  if (G.mode !== 'end'){ updateAmbient(dt); updateArgument(dt); }
+  if (G.mode !== 'end'){
+    try { updateAmbient(dt); } catch (e) { frameError('ambient', e); }
+    try { updateArgument(dt); } catch (e) { frameError('argument', e); }
+  }
   const dust = scene.getObjectByName('dust');
   if (dust){ dust.rotation.y = t * 0.006; dust.position.y = Math.sin(t * 0.25) * 0.25; }
 
@@ -3130,12 +3174,7 @@ function renderPicks(){
     b.className = 'pick' + (GAME.character === k ? ' on' : '');
     b.innerHTML = '<b>' + c.name + '</b><span>इज़्ज़त ' + c.izzat + ' · ₹' + c.money.toLocaleString('en-IN') +
       '<br>' + c.note + '</span>';
-    b.onclick = () => { GAME.character = k; renderPicks();
-try {
-  const saved = JSON.parse(sessionStorage.getItem('mj_radio') || 'null');
-  if (saved && saved.preset && PRESETS[saved.preset]) MUSIC_STATE.current = saved.preset;
-  if (saved && saved.video){ RADIO.videoId = saved.video; RADIO.videoTitle = saved.title || ''; }
-} catch (e) {} };
+    b.onclick = () => { GAME.character = k; renderPicks(); };
     cr.appendChild(b);
   }
   const mr = document.getElementById('modeRow');
@@ -3150,6 +3189,12 @@ try {
   }
 }
 renderPicks();
+// the radio remembers the session: the preset and the last embed
+try {
+  const saved = JSON.parse(sessionStorage.getItem('mj_radio') || 'null');
+  if (saved && saved.preset && PRESETS[saved.preset]) MUSIC_STATE.current = saved.preset;
+  if (saved && saved.video){ RADIO.videoId = saved.video; RADIO.videoTitle = saved.title || ''; }
+} catch (e) {}
 
 G.intro = true;
 G.introAngle = 0.6;
@@ -3168,7 +3213,7 @@ function beginGame(){
 window.__MJ_START = beginGame;
 if (window.__MJ_READY) window.__MJ_READY();
 requestAnimationFrame(tick);
-window.__v3d = { music, duckMusic, startMusic, setMusicTrack, MUSIC_STATE, MUSIC_MANIFEST, player, cam, scene, camera, renderer, getFps: () => fpsShown, resolve: resolveCollisions, solveCamera, solids: { boxes: SOLID_BOXES, circles: SOLID_CIRCLES } };
+window.__v3d = { music, duckMusic, startMusic, setMusicTrack, MUSIC_STATE, MUSIC_MANIFEST, VOICE, player, cam, scene, camera, renderer, getFps: () => fpsShown, resolve: resolveCollisions, solveCamera, solids: { boxes: SOLID_BOXES, circles: SOLID_CIRCLES } };
 </script>
 </body>
 </html>
