@@ -1899,7 +1899,9 @@ const VOICE_MANIFEST = {
   d21: 'd21.mp3', d22: 'd22.mp3', d23: 'd23.mp3', d24: 'd24.mp3', d25: 'd25.mp3',
   d26: 'd26.mp3', d27: 'd27.mp3', d28: 'd28.mp3',
   // the mukhiya's day-end lines
-  day_hi: 'day_hi.mp3', day_mid: 'day_mid.mp3', day_low: 'day_low.mp3'
+  day_hi: 'day_hi.mp3', day_mid: 'day_mid.mp3', day_low: 'day_low.mp3',
+  // the line the mukhiya says before the first physical job
+  hint_work: 'hint_work.mp3'
 };
 for (const k in VOICE_MANIFEST) VOICE_FILES[k] = VOICE_MANIFEST[k];
 const VOICE_CACHE = {};          // key -> HTMLAudioElement
@@ -1924,16 +1926,29 @@ function preloadVoice(keys){
 
 function playVoiceFile(key, onDone){
   const a = VOICE_CACHE[key];
-  if (!a || !VOICE_READY[key] || !voiceOn) return false;
+  if (!a || !voiceOn) return false;
+  if (VOICE_READY[key] === false) return false;      // the file itself failed: let the browser voice cover it
   try {
     if (voiceNow && voiceNow !== a){ voiceNow.pause(); voiceNow.currentTime = 0; }
-    a.currentTime = 0;
     a.volume = 1;
     voiceNow = a;
     duckMusic(true);
     a.onended = () => { duckMusic(false); if (onDone) onDone(); };
-    const pr = a.play();
-    if (pr && pr.catch) pr.catch(() => { duckMusic(false); if (onDone) onDone(); });
+    const go = () => {
+      try {
+        const pr = a.play();
+        if (pr && pr.catch) pr.catch(() => { duckMusic(false); if (onDone) onDone(); });
+      } catch (e) { duckMusic(false); }
+    };
+    if (VOICE_READY[key] || a.readyState >= 2){
+      a.currentTime = 0;
+      go();
+    } else {
+      // the clip exists but is still buffering: start it the moment it can play, do not hand the line to the browser voice
+      const once = () => { a.removeEventListener('canplay', once); a.currentTime = 0; go(); };
+      a.addEventListener('canplay', once);
+      try { a.load(); } catch (e) {}
+    }
     return true;
   } catch (e) { return false; }
 }
@@ -2255,7 +2270,7 @@ function startDay(n){
   for (const d of pool){ if (order.length >= want) break; order.push(d); }
   for (const d of story){ if (order.length >= want) break; if (!order.includes(d)) order.push(d); }
   G.order = order.slice(0, want);
-  preloadVoice(G.order.map(d => d.vk).concat(['day_hi', 'day_mid', 'day_low']));
+  preloadVoice(G.order.map(d => d.vk).concat(['day_hi', 'day_mid', 'day_low', 'hint_work']));
   G.at = 0; G.phase = 'idle'; G.timer = 0.6;
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
@@ -2423,7 +2438,7 @@ function startTask(d){
     '₹1,000 · आप कराईं</button>';
   elStrip.hidden = false;
   elAct.hidden = true;
-  speak('पहिले काम करीं, मुखिया जी।', Array.isArray(d.p) ? d.p[0] : d.p);
+  speak('पहिले काम करीं, मुखिया जी।', Array.isArray(d.p) ? d.p[0] : d.p, 'hint_work');
 }
 
 function updateTask(dt){
@@ -2637,8 +2652,20 @@ function endDay(){
   document.getElementById('endPeople').innerHTML =
     '<div>दिन ' + G.day + ' / ' + DAYS + ' · ' + G.doneToday + ' फैसला</div>' +
     '<div>' + (Object.keys(G.works).length ? 'बनल काम: ' + Object.keys(G.works).map(k => WORKS[k].label).join(', ') : 'कोई काम नइखे बनल') + '</div>';
+  // what the vote will actually use, on the same screen as the numbers it uses
+  const alNow = allies().length;
+  const wonNow = (G.izzat >= 100) || (G.izzat >= 90 && alNow >= 6);
+  const gapLine = wonNow
+    ? '<div style="font-size:11.5px;color:#a9d38a">जीत के रास्ता साफ बा — ई नंबर वोट में जाई।</div>'
+    : '<div style="font-size:11.5px;color:#e0c08a">जीत खातिर: इज़्ज़त <b>' + Math.round(100 - G.izzat) + '</b> अउरी, या 90 इज़्ज़त के साथ साथी <b>' + Math.max(0, 6 - alNow) + '</b> अउरी।</div>';
+  document.getElementById('endStats').innerHTML += gapLine;
   const btn = document.getElementById('again');
   btn.textContent = G.day >= DAYS ? 'चुनाव देखीं' : 'अगिला दिन';
+  if (G.day >= DAYS){
+    document.getElementById('endTitle').textContent = 'सातवीं रात · चुनाव';
+    document.getElementById('endLine').textContent = 'आज रात वोट पड़त बा। ऊपर के इज़्ज़त आ साथी — ओही से चुनाव होई।';
+    if (!wonNow) document.getElementById('endPeople').innerHTML += '<div style="color:#e0c08a">अगिला बटन दबीं, त चुनाव के नतीजा देखब।</div>';
+  }
   elEnd.hidden = false;
   if (GAME.mode === 'day'){ return dayScore(); }
   if (G.izzat < 25){ return finish(false, 'गाँव के भरोसा टूट गइल'); }
