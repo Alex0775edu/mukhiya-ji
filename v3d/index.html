@@ -19,6 +19,9 @@
     background:linear-gradient(180deg,rgba(12,10,8,.75),rgba(12,10,8,0));}
   #topbar b{color:var(--ink);font-weight:600;}
   #fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#8d7f68;}
+  #sndBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;
+    background:rgba(16,13,10,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:4px 10px;cursor:pointer;text-transform:none}
   #pad{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;
     border-radius:50%;border:1px solid rgba(242,232,213,.25);background:rgba(20,17,14,.35);
     touch-action:none;display:none;}
@@ -28,26 +31,61 @@
     font-size:11px;line-height:1.6;color:var(--muted);background:rgba(16,13,10,.55);
     border:1px solid var(--line);border-radius:3px;padding:7px 9px;max-width:190px;}
   #hint b{color:var(--ink);font-weight:600;}
-  #boot{position:fixed;inset:0;display:grid;place-items:center;background:#0f0d0b;z-index:5;text-align:center;padding:20px;}
-  #boot h1{font-family:Georgia,"Noto Serif Devanagari",serif;font-size:26px;margin:0 0 6px;font-weight:600;}
-  #boot p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.6;}
-  #boot button{font:inherit;font-size:15px;padding:12px 22px;border-radius:3px;border:1px solid #3a4a42;
-    background:#3b4a44;color:#f3ede0;cursor:pointer;}
+  body.intro #ui, body.intro #pad, body.intro #hint, body.intro #topbar, body.intro #radioBtn, body.intro #radioPanel{display:none!important}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;z-index:5;text-align:center;padding:20px;
+    background:radial-gradient(ellipse at 50% 45%, rgba(12,10,8,.12), rgba(12,10,8,.74) 78%);}
+  #boot .card{background:rgba(14,11,9,.92);border:1px solid rgba(242,232,213,.22);border-radius:16px;
+    padding:24px 22px 20px;max-width:330px;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+  #boot h1{font-family:Georgia,"Noto Serif Devanagari",serif;font-size:30px;margin:0 0 4px;font-weight:600;letter-spacing:.5px}
+  #boot .sub{font-size:11.5px;color:var(--muted);letter-spacing:.10em;text-transform:uppercase;margin:0 0 14px}
+  #boot .goal{font-size:13px;color:#e9e1cf;line-height:1.6;margin:0 0 6px}
+  #boot .goal b{color:#f0c48a;font-weight:600}
+  #boot p{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.6;}
+  #boot .selLabel{font-size:10.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;text-align:left}
+  #boot .row{display:flex;gap:7px;margin:0 0 4px}
+  #boot .row[hidden],#boot .selLabel[hidden]{display:none!important}
+  #boot .pick{flex:1;background:rgba(242,232,213,.05);border:1px solid rgba(242,232,213,.18);border-radius:10px;
+    padding:8px 7px;text-align:left;cursor:pointer;color:#e9e1cf;font:inherit}
+  #boot .pick b{display:block;font-size:11.5px;color:#f6efdf;margin-bottom:3px;line-height:1.3}
+  #boot .pick span{display:block;font-size:10px;color:#a89a7c;line-height:1.45}
+  #boot .pick.on{border-color:#e0a86a;background:rgba(224,168,106,.14)}
+  #boot .pick.on b{color:#f0c48a}
+  #boot button{font:inherit;font-size:16px;padding:13px 34px;border-radius:10px;border:1px solid #e0a86a;
+    background:#8a5a2b;color:#fff6e6;cursor:pointer;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.5);
+    margin-top:16px;width:100%}
+  #boot button:active{background:#6f4822}
+  #boot .card{max-width:360px}
+  #boot .rules{list-style:none;margin:12px 0 16px;padding:0;text-align:left}
+  #boot .rules li{font-size:12px;line-height:1.55;color:#d8ccb4;margin:0 0 6px;padding-left:12px;position:relative}
+  #boot .rules li:before{content:'·';position:absolute;left:0;color:#e0a86a}
+  #boot .rules b{color:#f0c48a;font-weight:600}
   #note{position:fixed;left:12px;top:calc(46px + env(safe-area-inset-top));font-size:10.5px;color:#8d7f68;
     letter-spacing:.08em;text-transform:uppercase;}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="topbar"><span>मुखिया जी · <b>भीमपुरा नं. 1</b></span><span id="fps">–</span></div>
+<div id="topbar"><span>मुखिया जी · <b>भीमपुरा नं. 1</b></span><span id="topTools"><button id="radioBtn" aria-label="रेडियो">रेडियो</button><button id="sndBtn" aria-label="आवाज">आवाज चालू</button><span id="fps">–</span></span></div>
 <div id="note">पड़ाव 2 · गाँव के शक्ल</div>
 <div id="pad"><i></i></div>
 <div id="hint"><b>चलीं:</b> W A S D / तीर · फोन पर जॉयस्टिक<br><b>देखीं:</b> माउस घुमाईं</div>
 <div id="boot">
-  <div>
-    <h1>मुखिया जी · 3D</h1>
-    <p>गाँव अब असली नियन लउकेला — माटी, ईंट, खपरा, छाँह।<br>चलीं, चबूतरा, हैंडपंप, खेत, पोखरा सब देखीं।</p>
-    <button id="start">गाँव में चलीं</button>
+  <div class="card">
+    <h1>मुखिया जी</h1>
+    <p class="sub">भीमपुरा नं. 1 · बलिया</p>
+    <p class="goal"><b>इज़्ज़त 100</b> · नइखे त चुनाव हार</p>
+    <ul class="rules">
+      <li><b>7 दिन</b> · आखिरी दिन गाँव वोट करत बा</li>
+      <li>जीत: <b>इज़्ज़त 100</b>, या <b>90 + 6 साथी</b></li>
+      <li>रोज रात इज़्ज़त <b>−3</b> · रोज सुबह लगान <b>+₹2,500</b></li>
+      <li>बनल काम हर रात इज़्ज़त देला</li>
+      <li><b>एक बार</b> वाला फैसला पलट ना सके</li>
+    </ul>
+    <div class="selLabel" id="charLabel" hidden>मुखिया चुनीं</div>
+    <div id="charRow" class="row" hidden></div>
+    <div class="selLabel" id="modeLabel" hidden>खेल चुनीं</div>
+    <div id="modeRow" class="row" hidden></div>
+    <button id="start">खेलीं</button>
   </div>
 </div>
 <script type="module">
@@ -1007,7 +1045,7 @@ const PASS_LINES = [
   'मुखिया जी, दिन ठीक बा?',
   'राम-राम, मुखिया जी।'
 ];
-let passCool = 0;
+let passCool = 0, passCoolTimer = null;
 
 function updateAmbient(dt){
   // the two walkers go up and down the lane
@@ -1073,8 +1111,8 @@ function updateAmbient(dt){
           speak(line, 'chaprasi');
           elToast.textContent = line;
           elToast.hidden = false;
-          clearTimeout(passCool._t);
-          passCool._t = setTimeout(() => { if (G.phase === 'idle') elToast.hidden = true; }, 1800);
+          clearTimeout(passCoolTimer);
+          passCoolTimer = setTimeout(() => { if (G.phase === 'idle' && !G.task) elToast.hidden = true; }, 1800);
         }
         passCool = 14;
         break;
@@ -1096,6 +1134,20 @@ function buildWork(kind){
     const g = new THREE.Group();
     g.add(box(4.4, 0.07, 17.0, stoneMat, 0, 0.035, 2.5));
     for (let i = 0; i < 9; i++) g.add(box(4.2, 0.02, 0.06, new THREE.MeshStandardMaterial({ color: 0x7d7466, roughness: 1 }), 0, 0.075, -5.5 + i * 1.9));
+    village.add(g);
+  } else if (kind === 'canal'){
+    const g = new THREE.Group();
+    g.add(box(3.0, 0.10, 16.0, new THREE.MeshStandardMaterial({ color: 0x4a6a72, roughness: 0.35 }), 12.0, 0.05, -14.0));
+    for (const s of [-1, 1]) g.add(box(0.5, 0.26, 16.0, M.mud, 12.0 + s * 1.75, 0.13, -14.0));
+    village.add(g);
+  } else if (kind === 'ghat'){
+    const g = new THREE.Group();
+    for (let i = 0; i < 4; i++) g.add(box(3.2, 0.16, 0.7, stoneMat, -34.0, 0.08 + i * 0.16, 35.0 + i * 0.7));
+    village.add(g);
+  } else if (kind === 'chaupal'){
+    const g = new THREE.Group();
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.2, 3.9), M.thatch);
+    slab.position.set(0, 3.86, 1.72); slab.rotation.x = -0.20; g.add(slab);
     village.add(g);
   } else if (kind === 'school'){
     // new tiles stacked by the school door, and a patched roof sheet
@@ -1293,6 +1345,15 @@ function makeMukhiya(){
   return g;
 }
 const mukhiya = makeMukhiya();
+const MUKHIYA_BASE = [];
+mukhiya.traverse(o => { if (o.isMesh && o.material && o.material.color) MUKHIYA_BASE.push([o, o.material.color.clone()]); });
+function tintMukhiya(hex){
+  for (const [mesh, base] of MUKHIYA_BASE){
+    if (!mesh.material.color) continue;
+    if (hex && Math.abs(base.getHex() - 0xece3cf) < 0x202020) mesh.material.color.setHex(hex);
+    else mesh.material.color.copy(base);
+  }
+}
 mukhiya.position.set(0, 0, 9); mukhiya.rotation.y = Math.PI;
 scene.add(mukhiya);
 
@@ -1365,13 +1426,13 @@ const DEMANDS = [
   { day:1, t:'sadak', place:'sadak', tag:'सड़क', who:'रामलाल यादव', act:'sadak', p:'ramlal', c:'ramlal', cost:1800,
     line:'मुखिया जी, सड़क पर बड़का गड्ढा बा। बरखा में कीचड़ हो जाला, लइका स्कूल नइखे जा पावत।',
     ro:'Mukhiya ji, sadak par bada gaddha ba. Barkha me kichad ho jala, laika school naikhe ja paawat.',
-    o:[ {t:'आजे गड्ढा भरवा दीं', c:1800, i:9, res:'गड्ढा भर गइल। लइका स्कूल जाए लागलन, गाँव खुश बा।'},
+    o:[ {t:'आजे गड्ढा भरवा दीं', c:1800, w:'lane', i:9, res:'गड्ढा भर गइल। लइका स्कूल जाए लागलन, गाँव खुश बा।'},
         {t:'पहिले दूसर काम, ई बाद में', c:0, i:-10, res:'कीचड़ में लइका गिरल। लोग बोललन — “मुखिया जी, ई का हो?”'} ] },
 
   { t:'paani', place:'paani', tag:'पानी', who:'सुनीता देवी', act:'pump', p:'sunita', c:'sunita', cost:1500,
     line:'हैंडपंप सूख गइल बा, मुखिया जी। औरतन के दूर पोखरा तक पानी भरे जाए के पड़त बा।',
     ro:'Handpump sookh gail ba, mukhiya ji. Auratan ke door pokhra tak paani bhare jaae ke parat ba.',
-    o:[ {t:'पंप ठीक करवा दीं', c:1500, i:9, res:'पंप चल गइल, ठंढा पानी आइल। औरतन हाँसलीं।'},
+    o:[ {t:'पंप ठीक करवा दीं', c:1500, w:'well', i:9, res:'पंप चल गइल, ठंढा पानी आइल। औरतन हाँसलीं।'},
         {t:'अभी ना, पइसा नइखे', c:0, i:-10, res:'औरतन दूर से पानी लेके आइलीं, मुँह फुला के।'} ] },
 
   { t:'bijli', place:'bijli', tag:'बिजली', who:'भोला प्रसाद', p:'bhola', c:'bhola', cost:2000,
@@ -1404,32 +1465,32 @@ const DEMANDS = [
   { day:2, t:'school', place:'school', tag:'स्कूल', who:'मास्टर साहेब', p:'master', c:'master', cost:2200,
     line:'स्कूल के छत टपकत बा। बरखा में पढ़ाई बंद हो जाला, मुखिया जी।',
     ro:'School ke chhat tapat ba. Barkha me padhaai band ho jala, mukhiya ji.',
-    o:[ {t:'छत ठीक करवा दीं', c:2200, i:9, res:'छत पक्का भइल। लइका फेर पढ़े बइठलन।'},
+    o:[ {t:'छत ठीक करवा दीं', c:2200, w:'school', i:9, res:'छत पक्का भइल। लइका फेर पढ़े बइठलन।'},
         {t:'अगिला महीना देखब', c:0, i:-9, res:'बरखा में क्लास बंद। मास्टर साहेब नाराज़।'} ] },
 
   { t:'nali', place:'nali', tag:'नाली', who:'गली के लोग', p:'fulwa', c:'fulwa', cost:1200,
     line:'गली के नाली बह गइल बा। बदबू से रहल ना जाला, मच्छर बढ़ गइल बाड़न।',
     ro:'Gali ke naali bah gail ba. Badbu se rahal na jala, machhar badh gail baaran.',
-    o:[ {t:'नाली पक्की करवा दीं', c:1200, i:8, res:'नाली बन गइल। गली साफ, लोग खुश।'},
+    o:[ {t:'नाली पक्की करवा दीं', c:1200, w:'lane', i:8, res:'नाली बन गइल। गली साफ, लोग खुश।'},
         {t:'बाद में देखब', c:0, i:-9, res:'बदबू बढ़ल। लोग नाक धर के निकलत बाड़न।'} ] },
 
   { t:'pokhra', place:'pokhra', tag:'घाट', who:'फुलवा देवी', p:'fulwa', c:'fulwa', cost:1600,
     line:'पोखरा के घाट टूट गइल बा। औरतन के पानी भरे में डर लागेला।',
     ro:'Pokhra ke ghaat toot gail ba. Auratan ke paani bhare me dar laagela.',
-    o:[ {t:'घाट पक्का करवा दीं', c:1600, i:9, res:'घाट बन गइल। औरतन बिना डर पानी भरलीं।'},
+    o:[ {t:'घाट पक्का करवा दीं', c:1600, w:'ghat', i:9, res:'घाट बन गइल। औरतन बिना डर पानी भरलीं।'},
         {t:'सिरिफ पत्थर रखवा दीं', c:700, i:4, res:'पत्थर रखल गइल। काम चलाऊ भइल, पूरा ना।'},
         {t:'टाल दीं', c:0, i:-10, res:'एगो लइकी फिसल पड़ल। गाँव में गुस्सा।'} ] },
 
   { day:7, t:'chaupal', place:'chaupal', tag:'चौपाल', who:'पंच लोग', p:['master','babuji'], c:'master', cost:1400,
     line:'चौपाल के छप्पर उड़ गइल बा। बइठे के जगह नइखे बचल, मुखिया जी।',
     ro:'Chaupal ke chhappar ud gail ba. Baithe ke jagah naikhe bachal, mukhiya ji.',
-    o:[ {t:'नया छप्पर डलवा दीं', c:1400, i:8, res:'छप्पर बन गइल। पंच फेर चौपाल पर बइठलन।'},
+    o:[ {t:'नया छप्पर डलवा दीं', c:1400, w:'chaupal', i:8, res:'छप्पर बन गइल। पंच फेर चौपाल पर बइठलन।'},
         {t:'पेड़ के नीचे बइठीं', c:0, i:-7, res:'पंच लोग बोललन — “मुखिया जी के चौपाल भी नइखे।”'} ] },
 
   { day:3, t:'khet', place:'khet', tag:'नहर', act:'tractor', who:'किसान संघ', p:'ramdin', c:'ramdin', cost:2000,
     line:'नहर नइखे, मुखिया जी। फसल सूखत बा, धान के खेत पीयर पड़ल बाड़न।',
     ro:'Nahar naikhe, mukhiya ji. Fasal sookhat ba, dhaan ke khet peeyar padal baaran.',
-    o:[ {t:'नहर के काम शुरू करा दीं', c:2000, i:10, res:'पानी खेत तक पहुँचल। किसानन के चेहरा खिलल।'},
+    o:[ {t:'नहर के काम शुरू करा दीं', c:2000, w:'canal', i:10, res:'पानी खेत तक पहुँचल। किसानन के चेहरा खिलल।'},
         {t:'कुआँ खुदवा दीं', c:900, i:4, res:'कुआँ बनल, थोड़ा पानी। पूरा खेत ना बचल।'},
         {t:'कुछ ना करीं', c:0, i:-11, res:'फसल सूख गइल। किसानन ने मुँह फेर लिहलन।'} ] },
 
@@ -1457,7 +1518,7 @@ const DEMANDS = [
   { t:'sadak', place:'sadak', tag:'रस्ता', who:'स्कूल के लइकन', p:'ladka', c:'ladka', cost:1700,
     line:'स्कूल जाए के रस्ता कच्चा बा। बरखा में बंद हो जाला, लइका भीगत बाड़न।',
     ro:'School jaae ke rasta kachcha ba. Barkha me band ho jala, laika bheegat baaran.',
-    o:[ {t:'रस्ता पक्का करवा दीं', c:1700, i:9, res:'रस्ता बन गइल। लइका सूखा पैर स्कूल पहुँचलन।'},
+    o:[ {t:'रस्ता पक्का करवा दीं', c:1700, w:'lane', i:9, res:'रस्ता बन गइल। लइका सूखा पैर स्कूल पहुँचलन।'},
         {t:'अभी ना', c:0, i:-9, res:'लइका कीचड़ में फँसल रहलन। माई-बाप नाराज़।'} ] },
 
   { t:'bijli', place:'bijli', tag:'ट्रांसफार्मर', who:'गाँव के लोग', p:['bhola','ramlal'], c:'bhola', cost:2500,
@@ -1594,9 +1655,12 @@ function makeVillager(key){
 const DAY_SECONDS = 150;
 const DAYS = 7, PER_DAY = 4, DECAY = 3, DAY_INCOME = 2500;
 const WORKS = {
-  well:   { cost: 2000, gain: 4, label: 'कुआँ' },
-  school: { cost: 1400, gain: 3, label: 'स्कूल के छप्पर' },
-  lane:   { cost: 1200, gain: 2, label: 'पक्का रस्ता' }
+  well:    { gain: 4, label: 'कुआँ' },
+  school:  { gain: 3, label: 'स्कूल के छत' },
+  lane:    { gain: 2, label: 'पक्का रस्ता' },
+  canal:   { gain: 3, label: 'नहर' },
+  ghat:    { gain: 2, label: 'पोखरा के घाट' },
+  chaupal: { gain: 2, label: 'चौपाल के छप्पर' }
 };
 const G = {
   mode: 'idle', izzat: 70, money: 6000, timeLeft: DAY_SECONDS, rel: {},
@@ -1651,6 +1715,24 @@ ui.innerHTML = `
   <p id="cardLine"></p>
   <div id="cardOpts"></div>
 </div>
+<div id="radioPanel" hidden>
+  <div class="rpHead"><b>रेडियो</b><span id="rpClose" role="button">बंद</span></div>
+  <div class="rpRow" id="rpPresets"></div>
+  <div class="rpSearch">
+    <input id="rpQuery" type="search" placeholder="गाना खोजीं…" autocomplete="off">
+    <button id="rpGo">खोजीं</button>
+  </div>
+  <div id="rpResults"></div>
+  <div id="rpPlayerBox" hidden><div id="rpNow"></div><div id="rpFrame"></div></div>
+</div>
+<div id="tutCard" hidden>
+  <h3>ई का बा?</h3>
+  <p>गाँव के आदमी तोहरा से कुछ माँगत बा। <b>नीचे तीन में से एक चुनीं</b> — जे चुनब, ओकर असर पड़ी।</p>
+  <p><b>इज़्ज़त</b> से गाँव के भरोसा बा, <b>पइसा</b> से काम होला। इज़्ज़त 100 भइल त चुनाव जीतब।</p>
+  <p>चमकत गोला देखब? उहाँ चलीं, आप काम करीं — त पइसा ना लागी।</p>
+  <button id="tutOk">समझ गइल</button>
+</div>
+<div id="joyHint" hidden>इहाँ से चलीं</div>
 <div id="taskStrip" hidden></div>
 <div id="actBtn" hidden><span id="actLabel"></span></div>
 <div id="toast" hidden></div>
@@ -1703,6 +1785,50 @@ body.card-open #hint{display:none}
   padding:14px 26px;font:inherit;font-size:15px;font-weight:600;pointer-events:auto;
   box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:170px;text-align:center}
 #actBtn[hidden],#taskStrip[hidden]{display:none!important}
+#topTools{margin-left:auto;display:flex;align-items:center;gap:6px;pointer-events:none}
+#tutCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,86vw);
+  background:rgba(13,10,8,.985);border:1px solid rgba(224,168,106,.55);border-radius:14px;padding:16px 16px 12px;
+  pointer-events:auto;z-index:12;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#tutCard[hidden]{display:none!important}
+#tutCard h3{margin:0 0 8px;font-size:15px;color:#f0c48a}
+#tutCard p{margin:0 0 9px;font-size:12.5px;line-height:1.6;color:#e9e1cf}
+#tutCard b{color:#f6efdf}
+#tutCard button{width:100%;margin-top:4px;background:#8a5a2b;border:1px solid #e0a86a;color:#fff6e6;
+  border-radius:10px;padding:11px;font:inherit;font-size:14px;font-weight:600}
+#joyHint{position:absolute;left:22px;bottom:calc(150px + env(safe-area-inset-bottom));pointer-events:none;
+  background:rgba(13,10,8,.9);border:1px solid rgba(224,168,106,.5);color:#f0c48a;border-radius:999px;
+  padding:6px 12px;font-size:11.5px;z-index:9;transition:opacity .8s}
+#joyHint[hidden]{display:none!important}
+#radioBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;text-transform:none;
+  background:rgba(16,13,10,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+#radioBtn.on{border-color:#e0a86a;color:#f0c48a}
+#radioPanel{position:absolute;top:calc(88px + env(safe-area-inset-top));right:10px;width:min(320px,86vw);
+  max-height:56vh;overflow:auto;background:rgba(13,10,8,.98);border:1px solid rgba(242,232,213,.24);
+  border-radius:12px;padding:10px;pointer-events:auto;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#radioPanel[hidden]{display:none!important}
+#radioPanel .rpHead{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#f0c48a;margin-bottom:8px}
+#radioPanel #rpClose{color:#b9ac93;font-size:11px;padding:2px 8px;border:1px solid rgba(242,232,213,.2);border-radius:999px}
+#radioPanel .rpRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#radioPanel .rpRow button{flex:1;min-width:88px;background:rgba(242,232,213,.06);border:1px solid rgba(242,232,213,.18);
+  color:#e9e1cf;border-radius:8px;padding:7px 6px;font:inherit;font-size:11px}
+#radioPanel .rpRow button.on{border-color:#e0a86a;color:#f0c48a;background:rgba(224,168,106,.14)}
+#radioPanel .rpSearch{display:flex;gap:6px;margin-bottom:6px}
+#radioPanel input{flex:1;background:rgba(242,232,213,.06);border:1px solid rgba(242,232,213,.2);border-radius:8px;
+  color:#f3ede0;font:inherit;font-size:12px;padding:7px 9px;min-width:0}
+#radioPanel #rpGo{background:#8a5a2b;border:1px solid #e0a86a;color:#fff6e6;border-radius:8px;padding:7px 12px;font:inherit;font-size:12px}
+#radioPanel #rpResults{display:flex;flex-direction:column;gap:5px}
+#radioPanel .rpRes{text-align:left;background:rgba(242,232,213,.04);border:1px solid rgba(242,232,213,.14);
+  color:#e9e1cf;border-radius:8px;padding:6px 8px;font:inherit;font-size:11px;line-height:1.4}
+#radioPanel #rpPlayerBox{margin-top:8px}
+#radioPanel #rpNow{font-size:11px;color:#b9ac93;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#radioPanel #rpFrame iframe{width:100%;height:150px;border:0;border-radius:8px;background:#000}
+@media (orientation:landscape){
+  #radioPanel{left:10px;right:auto;top:calc(54px + env(safe-area-inset-top));width:min(300px,40vw);
+    max-height:calc(100% - 200px)}
+}
+@media (orientation:portrait){
+  #radioPanel{max-height:calc(100% - 480px)}
+}
 @media (orientation:portrait){
   /* strip sits above the joystick, the action button sits above the strip */
   #taskStrip{bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -1725,14 +1851,15 @@ body.card-open #hint{display:none}
 #toast{position:absolute;left:8px;right:8px;bottom:12px;background:rgba(18,14,11,.88);border-radius:12px;
   padding:10px 12px;font-size:12.5px;line-height:1.5;color:#e9e1cf;border:1px solid rgba(242,232,213,.16)}
 #card[hidden],#toast[hidden],#endScreen[hidden]{display:none!important}
-#endScreen{position:absolute;inset:0;background:rgba(12,10,8,.94);display:flex;flex-direction:column;align-items:center;
+#endScreen{position:absolute;inset:0;background:rgba(8,6,5,.985);display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:10px;padding:22px;text-align:center;pointer-events:auto}
 #endScreen h2{margin:0;font-size:26px;color:#f6efdf;letter-spacing:.4px}
 #endScreen .rule{width:64px;height:1px;background:rgba(224,168,106,.6);margin:4px 0 6px}
 #endScreen .rule{width:54px;height:1px;background:rgba(242,232,213,.35);margin:2px 0 4px}
-#endScreen p{margin:0;font-size:12.5px;color:#cfc3ac;max-width:30em;line-height:1.55}
-#endStats{font-size:12.5px;color:#e9e1cf}
-#endPeople{font-size:11.5px;color:#b9ac93;line-height:1.7}
+#endScreen p{margin:0;font-size:13.5px;color:#e6dcc6;max-width:30em;line-height:1.6}
+#endStats{font-size:14px;color:#f6efdf;font-weight:500}
+#endStats b{color:#f0c48a}
+#endPeople{font-size:12.5px;color:#cfc3ac;line-height:1.8}
 #endScreen button{pointer-events:auto;margin-top:6px;background:#3b4a44;color:#f3ede0;border:0;border-radius:10px;
   padding:11px 18px;font:inherit;font-size:13px}
 `;
@@ -1758,6 +1885,111 @@ function syncHud(){
 
 /* ---- voice: the same Bhojpuri lines, spoken by whoever is talking ---- */
 let voiceOn = true;
+function syncSoundBtn(){
+  const b = document.getElementById('sndBtn');
+  if (b) b.textContent = voiceOn ? 'आवाज चालू' : 'आवाज बंद';
+}
+/* ---- the radio panel: our own presets, and a YouTube search that plays in a visible embed ---- */
+const RADIO = { open: false, videoId: null, videoTitle: '', results: [] };
+const PIPED = 'https://api.piped.private.coffee/search';
+
+function renderPresets(){
+  const row = document.getElementById('rpPresets');
+  row.innerHTML = '';
+  for (const id in PRESETS){
+    const b = document.createElement('button');
+    b.textContent = PRESETS[id].name;
+    b.className = (MUSIC_STATE.current === id && !RADIO.videoId) ? 'on' : '';
+    b.onclick = () => {
+      RADIO.videoId = null;
+      document.getElementById('rpPlayerBox').hidden = true;
+      document.getElementById('rpFrame').innerHTML = '';
+      MUSIC_STATE.current = id;
+      try { sessionStorage.setItem('mj_radio', JSON.stringify({ preset: id })); } catch (e) {}
+      if (!music.started) startGeneratedMusic();
+      if (music.master && music.ctx) music.master.gain.setTargetAtTime(1, music.ctx.currentTime, 0.4);
+      renderPresets();
+    };
+    row.appendChild(b);
+  }
+}
+
+function playVideo(id, title){
+  RADIO.videoId = id; RADIO.videoTitle = title || '';
+  document.getElementById('rpPlayerBox').hidden = false;
+  document.getElementById('rpNow').textContent = title || '';
+  document.getElementById('rpFrame').innerHTML =
+    '<iframe src="https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0" allow="autoplay; encrypted-media" ' +
+    'allowfullscreen title="' + (title || 'YouTube').replace(/"/g, '') + '"></iframe>';
+  // our own loop steps aside while the embed plays
+  if (music.master && music.ctx) music.master.gain.setTargetAtTime(0.0001, music.ctx.currentTime, 0.15);
+  try { sessionStorage.setItem('mj_radio', JSON.stringify({ video: id, title: title || '' })); } catch (e) {}
+  renderPresets();
+}
+
+async function searchSongs(q){
+  const box = document.getElementById('rpResults');
+  box.innerHTML = '<div style="font-size:11px;color:#b9ac93;padding:4px">खोजत बानी…</div>';
+  try {
+    const r = await fetch(PIPED + '?q=' + encodeURIComponent(q) + '&filter=videos', { headers: { Accept: 'application/json' } });
+    const j = await r.json();
+    const items = (j.items || []).filter(it => it.url && it.url.indexOf('v=') > 0).slice(0, 6);
+    RADIO.results = items;
+    box.innerHTML = '';
+    if (!items.length){ box.innerHTML = '<div style="font-size:11px;color:#b9ac93;padding:4px">कुछ नइखे मिलल।</div>'; return; }
+    for (const it of items){
+      const id = it.url.split('v=')[1].split('&')[0];
+      const b = document.createElement('button');
+      b.className = 'rpRes';
+      b.textContent = (it.title || '').slice(0, 70);
+      b.onclick = () => playVideo(id, it.title || '');
+      box.appendChild(b);
+    }
+  } catch (e){
+    box.innerHTML = '<div style="font-size:11px;color:#e08a6a;padding:4px">खोज नइखे चलल — फेर कोसिस करीं।</div>';
+  }
+}
+
+document.getElementById('radioBtn').addEventListener('click', () => {
+  const panel = document.getElementById('radioPanel');
+  panel.hidden = !panel.hidden;
+  RADIO.open = !panel.hidden;
+  document.getElementById('radioBtn').classList.toggle('on', RADIO.open);
+  if (RADIO.open) renderPresets();
+});
+document.getElementById('rpClose').addEventListener('click', () => {
+  document.getElementById('radioPanel').hidden = true; RADIO.open = false;
+  document.getElementById('radioBtn').classList.remove('on');
+});
+document.getElementById('rpGo').addEventListener('click', () => {
+  const q = document.getElementById('rpQuery').value.trim();
+  if (q) searchSongs(q);
+});
+document.getElementById('rpQuery').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); const q = e.target.value.trim(); if (q) searchSongs(q); }
+});
+
+document.getElementById('sndBtn').addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  syncSoundBtn();
+  if (!voiceOn){
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (MUSIC_STATE.el) MUSIC_STATE.el.volume = 0;
+    if (RADIO.videoId){
+      RADIO.mutedSrc = document.getElementById('rpFrame').innerHTML;
+      document.getElementById('rpFrame').innerHTML = '';
+    }
+    if (music.master && music.ctx) music.master.gain.setTargetAtTime(0.0001, music.ctx.currentTime, 0.12);
+  } else {
+    if (MUSIC_STATE.el) MUSIC_STATE.el.volume = (MUSIC_MANIFEST[MUSIC_STATE.current] || {}).volume || 0.5;
+    if (RADIO.videoId && RADIO.mutedSrc){
+      document.getElementById('rpFrame').innerHTML = RADIO.mutedSrc;
+      RADIO.mutedSrc = null;
+    }
+    if (music.master && music.ctx) music.master.gain.setTargetAtTime(1, music.ctx.currentTime, 0.4);
+    duckMusic(false);
+  }
+});
 function speak(text, who){
   if (!voiceOn || !window.speechSynthesis) return;
   try {
@@ -1767,12 +1999,134 @@ function speak(text, who){
     u.lang = 'hi-IN'; u.pitch = st.pitch || 1; u.rate = st.rate || 1;
     const hi = speechSynthesis.getVoices().find(v => /hi|Hindi/i.test(v.lang + v.name));
     if (hi) u.voice = hi;
+    duckMusic(true);
+    u.onend = () => duckMusic(false);
+    u.onerror = () => duckMusic(false);
+    clearTimeout(speak._t);
+    speak._t = setTimeout(() => duckMusic(false), 9000);   // never stay ducked if the engine goes quiet
     speechSynthesis.speak(u);
   } catch (e) {}
 }
 
 let audioCtx = null;
+let music = { started: false, ctx: null, master: null, gain: null, noise: null, next: 0, step: 0, timer: null };
+const PRESETS = {
+  folk1: { name: 'सुबह के रेडियो', beat: 0.375,
+    scale: [293.66, 329.63, 349.23, 392.00, 440.00],
+    melody: [0, -1, 2, 1, 0, 3, -1, 2, 4, 3, 2, 1, 0, 2, -1, 0] },
+  folk2: { name: 'खेत के धुन', beat: 0.32,
+    scale: [261.63, 293.66, 311.13, 349.23, 392.00],
+    melody: [0, 2, -1, 3, 2, -1, 1, 0, 4, -1, 3, 2, 1, -1, 0, -1] },
+  folk3: { name: 'चुनाव के ढोल', beat: 0.43,
+    scale: [220.00, 261.63, 293.66, 329.63, 392.00],
+    melody: [0, -1, 0, 2, 3, -1, 2, 1, 0, 2, -1, 4, 3, -1, 2, 0] }
+};
+const BEAT = 0.375;
+
+// one slot, one file. Drop an audio file in and set its src here; nothing in the game changes.
+const MUSIC_MANIFEST = {
+  folk1: { title: 'गाँव के रेडियो', src: null, volume: 0.5 }
+};
+const MUSIC_STATE = { current: 'folk1', el: null, usingFile: false, video: null };
+
+function startMusic(){
+  const track = MUSIC_MANIFEST[MUSIC_STATE.current];
+  if (track && track.src && !MUSIC_STATE.el){
+    try {
+      const a = new Audio(track.src);
+      a.loop = true; a.volume = (track.volume || 0.5);
+      a.play().then(() => { MUSIC_STATE.el = a; MUSIC_STATE.usingFile = true; }).catch(() => {});
+    } catch (e) {}
+  }
+  startGeneratedMusic();
+}
+function setMusicTrack(id, src){
+  if (src !== undefined && MUSIC_MANIFEST[id]) MUSIC_MANIFEST[id].src = src;
+  MUSIC_STATE.current = id;
+  if (MUSIC_STATE.el){ try { MUSIC_STATE.el.pause(); } catch (e) {} MUSIC_STATE.el = null; MUSIC_STATE.usingFile = false; }
+  startMusic();
+}
+
+function startGeneratedMusic(){
+  if (music.started) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    const ctx = audioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    music.ctx = ctx;
+    music.master = ctx.createGain(); music.master.gain.value = 0.0001; music.master.connect(ctx.destination);
+    music.gain = ctx.createGain(); music.gain.gain.value = 0.20; music.gain.connect(music.master);
+    const drone = ctx.createOscillator(); drone.type = 'sine'; drone.frequency.value = 146.83;
+    const dg = ctx.createGain(); dg.gain.value = 0.05; drone.connect(dg); dg.connect(music.gain); drone.start();
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.16;
+    const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg); lg.connect(dg.gain); lfo.start();
+    music.noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
+    const nd = music.noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 2.2);
+    music.next = ctx.currentTime + 0.15; music.step = 0;
+    music.master.gain.setTargetAtTime(1, ctx.currentTime, 1.4);
+    music.timer = setInterval(scheduleMusic, 40);
+    music.started = true;
+  } catch (e) {}
+}
+
+function dholakLow(t){
+  const ctx = music.ctx;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.16);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.30, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(g); g.connect(music.gain); o.start(t); o.stop(t + 0.24);
+}
+function dholakSlap(t, v){
+  const ctx = music.ctx;
+  const src = ctx.createBufferSource(); src.buffer = music.noise;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 1.1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * (v || 0.6), t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  src.connect(bp); bp.connect(g); g.connect(music.gain); src.start(t); src.stop(t + 0.14);
+}
+function reed(t, f, dur){
+  const ctx = music.ctx;
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 1500;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.085, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  lp.connect(g); g.connect(music.gain);
+  for (const det of [-4, 4]){
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+    o.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+  }
+}
+function scheduleMusic(){
+  const ctx = music.ctx; if (!ctx) return;
+  while (music.next < ctx.currentTime + 0.3){
+    const P = PRESETS[MUSIC_STATE.current] || PRESETS.folk1;
+    const t = music.next, s = music.step % 16;
+    if (s % 4 === 0) dholakLow(t);
+    if (s % 4 === 2) dholakSlap(t, 0.5);
+    if (s === 7 || s === 15) dholakSlap(t, 0.85);
+    const m = P.melody[s];
+    if (m >= 0) reed(t, P.scale[m], P.beat * 1.05);
+    music.step++;
+    music.next += P.beat;
+  }
+}
+function duckMusic(on){
+  if (MUSIC_STATE.el){ MUSIC_STATE.el.volume = on ? 0.12 : ((MUSIC_MANIFEST[MUSIC_STATE.current] || {}).volume || 0.5); }
+  if (!music.gain || !music.ctx) return;
+  const g = music.gain.gain, now = music.ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setTargetAtTime(on ? 0.045 : 0.20, now, on ? 0.05 : 0.28);
+}
+
 function blip(freq, dur){
+  if (!voiceOn) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -1794,14 +2148,31 @@ function shuffled(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--
 
 function allies(){ return Object.keys(CAST).filter(k => (G.rel[k] || 45) >= 60); }
 
+const CHARACTERS = {
+  mukhiya: { name: 'मुखिया जी', tag: 'गाँव के पुराना मुखिया', izzat: 70, money: 6000, rel: {},
+             tint: null, note: 'सब के भरोसा बराबर' },
+  pradhan: { name: 'प्रधान जी के आदमी', tag: 'पइसा बा, भरोसा कम', izzat: 60, money: 9000,
+             rel: { sunita: -10, maai: -12, ramdin: -8 }, tint: 0xd9d2b4,
+             note: 'पइसा ढेर · इज़्ज़त कम' },
+  naujawan:{ name: 'नौजवान मुखिया', tag: 'नया, जोशीला, गरीब', izzat: 78, money: 4000,
+             rel: { maai: -12, babuji: -10, master: -8 }, tint: 0xcfd8e0,
+             note: 'इज़्ज़त ढेर · पइसा कम' }
+};
+const GAME = { character: 'mukhiya', mode: 'campaign' };
+
 function startCampaign(){
+  const ch = CHARACTERS[GAME.character] || CHARACTERS.mukhiya;
+  (window.__gameLog = window.__gameLog || []).push({ev:'campaign', ch: GAME.character, mode: GAME.mode});
   (window.__gameLog = window.__gameLog || []).push({ev:'campaign'});
-  G.mode = 'play'; G.izzat = 70; G.money = 6000; G.peak = 70;
+  G.mode = 'play'; G.izzat = ch.izzat; G.money = ch.money; G.peak = ch.izzat;
   G.rel = {}; for (const k in CAST) G.rel[k] = 45;
+  for (const k in (ch.rel || {})) G.rel[k] = Math.max(0, 45 + ch.rel[k]);
   G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false; G.decisions = []; G.suddenToday = false;
+  G.history = [];
   for (const k in builtWorks) delete builtWorks[k];
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
+  if (ch.tint) tintMukhiya(ch.tint); else tintMukhiya(null);
   startDay(1);
 }
 
@@ -1810,15 +2181,24 @@ function startDay(n){
   G.mode = 'play';
   G.day = n;
   G.timeLeft = DAY_SECONDS;
-  if (n > 1) G.money += DAY_INCOME;          // the village pays its lagaan overnight
+  if (n > 1){
+    G.money += DAY_INCOME;                   // the village pays its lagaan overnight
+    setTimeout(() => {
+      elToast.textContent = 'सुबह के लगान: +₹' + DAY_INCOME.toLocaleString('en-IN');
+      elToast.hidden = false;
+      clearTimeout(startDay._t);
+      startDay._t = setTimeout(() => { if (G.phase === 'idle' || G.phase === 'approach') elToast.hidden = true; }, 3200);
+    }, 300);
+  }
   G.doneToday = 0; G.dayMoves = []; G.warned = false; G.saidToday = false; G.suddenToday = false;
   const story = DEMANDS.filter(d => d.day === n && !G.used[d.t]);
   const pool = shuffled(DEMANDS.filter(d => !d.day && !G.used[d.t]));
+  const want = GAME.mode === 'day' ? 5 : PER_DAY;
   const order = [];
-  if (story.length) order.push(story[0]);
-  for (const d of pool){ if (order.length >= PER_DAY) break; order.push(d); }
-  for (const d of story){ if (order.length >= PER_DAY) break; if (!order.includes(d)) order.push(d); }
-  G.order = order.slice(0, PER_DAY);
+  if (story.length && GAME.mode !== 'day') order.push(story[0]);
+  for (const d of pool){ if (order.length >= want) break; order.push(d); }
+  for (const d of story){ if (order.length >= want) break; if (!order.includes(d)) order.push(d); }
+  G.order = order.slice(0, want);
   G.at = 0; G.phase = 'idle'; G.timer = 0.6;
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
@@ -1856,6 +2236,29 @@ function populateQueue(){
   G.villager.position.y = groundAt(APPROACH[0], APPROACH[1]);
   G.villager.rotation.y = Math.PI;
   G.phase = 'approach';
+}
+
+let tutSeen = false;
+try { tutSeen = localStorage.getItem('mj_tut') === '1'; } catch (e) {}
+function maybeTutorial(){
+  if (tutSeen) return false;
+  tutSeen = true;
+  try { localStorage.setItem('mj_tut', '1'); } catch (e) {}
+  const t = document.getElementById('tutCard');
+  t.hidden = false;
+  document.getElementById('tutOk').onclick = () => { t.hidden = true; };
+  return true;
+}
+let joySeen = false;
+try { joySeen = localStorage.getItem('mj_joy') === '1'; } catch (e) {}
+function maybeJoyHint(){
+  if (joySeen) return;
+  joySeen = true;
+  try { localStorage.setItem('mj_joy', '1'); } catch (e) {}
+  const j = document.getElementById('joyHint');
+  j.hidden = false;
+  setTimeout(() => { j.style.opacity = '0'; }, 5200);
+  setTimeout(() => { j.hidden = true; }, 6200);
 }
 
 function showCard(){
@@ -1911,6 +2314,7 @@ function showCard(){
   }
   elCard.hidden = false;
   document.body.classList.add('card-open');
+  maybeTutorial();
   blip(660, 0.05);
   G.shotSince = performance.now();
   if (G.villager){
@@ -2061,10 +2465,10 @@ function choose(i){
     G.rel[foe] = Math.max(0, (G.rel[foe] || 45) - 18);
     G.dayMoves.push([d.c || foe, 12], [foe, -18]);
   }
-  // money spent on a public work leaves something standing
-  if (cost >= 1000 && /कुआँ|नहर|स्कूल|रस्ता|सड़क|चबूतरा|पक्का/.test(o.t)){
-    const k = /कुआँ/.test(o.t) ? 'well' : (/स्कूल/.test(o.t) ? 'school' : 'lane');
-    if (!G.works[k]){ G.works[k] = true; buildWork(k); }
+  // an option that carries a work ID builds that work, whatever it cost — ₹0 included
+  if (o.w && WORKS[o.w] && !G.works[o.w]){
+    G.works[o.w] = true;
+    buildWork(o.w);
   }
   syncHud();
   elCard.hidden = true;
@@ -2177,6 +2581,7 @@ function endDay(){
   const btn = document.getElementById('again');
   btn.textContent = G.day >= DAYS ? 'चुनाव देखीं' : 'अगिला दिन';
   elEnd.hidden = false;
+  if (GAME.mode === 'day'){ return dayScore(); }
   if (G.izzat < 25){ return finish(false, 'गाँव के भरोसा टूट गइल'); }
   if (G.day >= DAYS){ return; }
 }
@@ -2213,6 +2618,20 @@ function finish(won, why){
   speak(won ? 'गाँव खुश बा, मुखिया जी।' : 'गाँव ने मुँह फेर लिहल।', 'maai');
 }
 
+function dayScore(){
+  G.mode = 'end';
+  const best = (G.decisions || []).slice().sort((a, b) => b.gain - a.gain)[0];
+  document.getElementById('endTitle').textContent = 'दिन के हिसाब';
+  document.getElementById('endLine').textContent = 'इज़्ज़त ' + Math.round(G.izzat) + ' · ' + (best ? 'सबसे बढ़िया फैसला: ' + best.who + ' — ' + best.t : 'कोई फैसला नइखे');
+  document.getElementById('endStats').innerHTML = 'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; पइसा <b>' + money(G.money) + '</b> &nbsp;·&nbsp; ' + (G.decisions || []).length + ' फैसला';
+  document.getElementById('endPeople').innerHTML =
+    '<div>साथी: ' + (allies().length ? allies().map(k => CAST[k].name).join(', ') : 'कोई नइखे') + '</div>' +
+    '<div style="margin-top:6px;color:#cfc3ac">“मुखिया जी · एक दिन · इज़्ज़त ' + Math.round(G.izzat) + '”</div>';
+  document.getElementById('again').textContent = 'फेर खेलीं';
+  elEnd.hidden = false;
+  speak('दिन कट गइल, मुखिया जी।', 'maai');
+}
+
 function chunav(){
   const al = allies().length;
   if (G.izzat >= 100) return finish(true, '');
@@ -2227,7 +2646,10 @@ document.getElementById('again').onclick = () => {
     if (G.day >= DAYS){ chunav(); return; }
     startDay(G.day + 1); populateQueue(); return;
   }
-  startCampaign(); populateQueue();
+  document.getElementById('endScreen').hidden = true;
+  document.getElementById('boot').style.display = 'grid';
+  document.body.classList.add('intro');
+  G.intro = true; G.mode = 'idle';
 };
 
 /* ---- per-frame ---- */
@@ -2321,7 +2743,7 @@ function gameShot(){
 }
 window.__gameShot = gameShot;
 window.__gameUpdate = updateGame;
-window.__game = { G, startRound, populateQueue, showCard, choose, endRound, buildWork, startDay };
+window.__game = { G, GAME, CHARACTERS, DEMANDS, MUSIC_MANIFEST, startRound, startCampaign, populateQueue, showCard, choose, endRound, buildWork, startDay };
 
 // boot straight into a round once the player starts walking
 function initAmbient(){
@@ -2330,8 +2752,7 @@ function initAmbient(){
 }
 initAmbient();
 
-const _startBtn = document.getElementById('start');
-if (_startBtn) _startBtn.addEventListener('click', () => { setTimeout(() => { startRound(); populateQueue(); }, 60); });
+// the play button is wired once, at the bottom of the module (see the boot handler)
 
 
 /* ---------------- controls ---------------- */
@@ -2548,6 +2969,13 @@ function tick(){
   const dust = scene.getObjectByName('dust');
   if (dust){ dust.rotation.y = t * 0.006; dust.position.y = Math.sin(t * 0.25) * 0.25; }
 
+  if (G.intro){
+    G.introAngle += dt * 0.055;
+    const r = 44, a = G.introAngle;
+    camera.position.set(Math.sin(a) * r, 24.0, Math.cos(a) * r - 6);
+    camera.lookAt(0, 1.0, -10);
+    if (Math.abs(camera.fov - 54) > 0.05){ camera.fov += (54 - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
+  }
   if (G.shake > 0.001){
     camera.position.x += (Math.random() - 0.5) * G.shake * 0.55;
     camera.position.y += (Math.random() - 0.5) * G.shake * 0.45;
@@ -2570,12 +2998,56 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+const MODES = {
+  campaign: { name: 'पूरा कार्यकाल', sub: '7 दिन · चुनाव तक' },
+  day:      { name: 'एक दिन', sub: '5 फैसला · 2 मिनट' }
+};
+function renderPicks(){
+  const cr = document.getElementById('charRow');
+  cr.innerHTML = '';
+  for (const k in CHARACTERS){
+    const c = CHARACTERS[k];
+    const b = document.createElement('button');
+    b.className = 'pick' + (GAME.character === k ? ' on' : '');
+    b.innerHTML = '<b>' + c.name + '</b><span>इज़्ज़त ' + c.izzat + ' · ₹' + c.money.toLocaleString('en-IN') +
+      '<br>' + c.note + '</span>';
+    b.onclick = () => { GAME.character = k; renderPicks();
+try {
+  const saved = JSON.parse(sessionStorage.getItem('mj_radio') || 'null');
+  if (saved && saved.preset && PRESETS[saved.preset]) MUSIC_STATE.current = saved.preset;
+  if (saved && saved.video){ RADIO.videoId = saved.video; RADIO.videoTitle = saved.title || ''; }
+} catch (e) {} };
+    cr.appendChild(b);
+  }
+  const mr = document.getElementById('modeRow');
+  mr.innerHTML = '';
+  for (const k in MODES){
+    const m = MODES[k];
+    const b = document.createElement('button');
+    b.className = 'pick' + (GAME.mode === k ? ' on' : '');
+    b.innerHTML = '<b>' + m.name + '</b><span>' + m.sub + '</span>';
+    b.onclick = () => { GAME.mode = k; renderPicks(); };
+    mr.appendChild(b);
+  }
+}
+renderPicks();
+
+G.intro = true;
+G.introAngle = 0.6;
+document.body.classList.add('intro');
 document.getElementById('start').addEventListener('click', () => {
   document.getElementById('boot').style.display = 'none';
+  document.body.classList.remove('intro');
+  G.intro = false;
   clock.start();
-  requestAnimationFrame(tick);
+  startMusic();
+  startCampaign();
+  populateQueue();
+  maybeJoyHint();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 });
-window.__v3d = { player, cam, scene, camera, renderer, getFps: () => fpsShown, resolve: resolveCollisions, solveCamera, solids: { boxes: SOLID_BOXES, circles: SOLID_CIRCLES } };
+requestAnimationFrame(tick);
+window.__v3d = { music, duckMusic, startMusic, setMusicTrack, MUSIC_STATE, MUSIC_MANIFEST, player, cam, scene, camera, renderer, getFps: () => fpsShown, resolve: resolveCollisions, solveCamera, solids: { boxes: SOLID_BOXES, circles: SOLID_CIRCLES } };
 </script>
 </body>
 </html>
