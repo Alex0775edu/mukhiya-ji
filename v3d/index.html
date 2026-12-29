@@ -1224,6 +1224,28 @@ const PERSON_STYLE = {
 const personMat = {};
 function pmat(hex){ if (!personMat[hex]) personMat[hex] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.95 }); return personMat[hex]; }
 
+function bakeChildren(root, skip){
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const groups = new Map(), drop = [];
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    let p = o;
+    while (p && p !== root){ if (skip && skip.indexOf(p) >= 0) return; p = p.parent; }
+    const k = matKey(o.material);
+    if (!groups.has(k)) groups.set(k, { mat: o.material, geos: [] });
+    const g = o.geometry.clone();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    groups.get(k).geos.push(g);
+    drop.push(o);
+  });
+  for (const grp of groups.values()){
+    const m = new THREE.Mesh(mergeGeos(grp.geos), grp.mat);
+    m.castShadow = true; m.receiveShadow = true;
+    root.add(m);
+  }
+  drop.forEach(o => { if (o.parent) o.parent.remove(o); });
+}
 function makeVillager(key){
   const st = PERSON_STYLE[key] || PERSON_STYLE.ramlal;
   const g = new THREE.Group();
@@ -1271,6 +1293,8 @@ function makeVillager(key){
     top.scale.set(1, 0.7, 1); top.position.y = 1.96; body.add(top);
   }
   if (st.stoop){ body.rotation.x = 0.16; body.position.y = -0.04; }
+  bakeChildren(body, [legL, legR, armL, armR]);
+  bakeChildren(legL); bakeChildren(legR); bakeChildren(armL); bakeChildren(armR);
   g.scale.setScalar(scale);
   g.userData = { body, legL, legR, armL, armR, bob: Math.random() * 6 };
   return g;
@@ -1318,7 +1342,7 @@ document.body.appendChild(ui);
 const style = document.createElement('style');
 style.textContent = `
 #ui{position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ede0}
-#hud{position:absolute;top:44px;left:10px;right:10px;display:flex;gap:6px;justify-content:center}
+#hud{position:absolute;top:92px;left:10px;right:10px;display:flex;gap:6px;justify-content:center}
 #hud .pill{background:rgba(16,13,10,.62);border:1px solid rgba(242,232,213,.16);border-radius:999px;
   padding:5px 10px;font-size:11px;display:flex;gap:6px;align-items:baseline;backdrop-filter:blur(4px)}
 #hud .pill span{color:#b9ac93}
@@ -1340,7 +1364,8 @@ style.textContent = `
 #card[hidden],#toast[hidden],#endScreen[hidden]{display:none!important}
 #endScreen{position:absolute;inset:0;background:rgba(12,10,8,.94);display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:10px;padding:22px;text-align:center;pointer-events:auto}
-#endScreen h2{margin:0;font-size:20px;color:#f6efdf}
+#endScreen h2{margin:0;font-size:22px;color:#f6efdf;letter-spacing:.4px}
+#endScreen .rule{width:54px;height:1px;background:rgba(242,232,213,.35);margin:2px 0 4px}
 #endScreen p{margin:0;font-size:12.5px;color:#cfc3ac;max-width:30em;line-height:1.55}
 #endStats{font-size:12.5px;color:#e9e1cf}
 #endPeople{font-size:11.5px;color:#b9ac93;line-height:1.7}
@@ -1404,7 +1429,7 @@ function populateQueue(){
   const d = G.order[G.at];
   if (!d) return;
   const who = Array.isArray(d.p) ? d.p[0] : d.p;
-  const others = Object.keys(CAST).filter(k => k !== who).slice(0, WAIT_SPOTS.length);
+  const others = Object.keys(CAST).filter(k => k !== who).slice(0, 4);
   others.forEach((k, i) => {
     const s = WAIT_SPOTS[i];
     const v = spawnVillager(k, [s[0] + (Math.random() - 0.5) * 0.6, s[1] + (Math.random() - 0.5) * 0.6]);
@@ -1436,6 +1461,11 @@ function showCard(){
     elCardOpts.appendChild(b);
   });
   elCard.hidden = false;
+  window.__shotSnap = true;
+  if (G.villager){
+    G.villager.rotation.y = Math.atan2(player.x - G.villager.position.x, player.z - G.villager.position.z);
+    player.facing = Math.atan2(G.villager.position.x - player.x, G.villager.position.z - player.z);
+  }
   speak(d.line, Array.isArray(d.p) ? d.p[0] : d.p);
   G.phase = 'talking';
 }
@@ -1475,7 +1505,7 @@ function endRound(reason){
   document.getElementById('endLine').textContent = reason === 'revolt'
     ? 'इज़्ज़त खतम। गाँव ने मुँह फेर लिहल।'
     : 'इज़्ज़त ' + Math.round(G.izzat) + ' · पइसा ' + money(G.money);
-  document.getElementById('endStats').textContent = 'इज़्ज़त ' + Math.round(G.izzat) + ' / 100 · बचल पइसा ' + money(G.money);
+  document.getElementById('endStats').innerHTML = 'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; बचल पइसा <b>' + money(G.money) + '</b>';
   document.getElementById('endPeople').innerHTML =
     '<div>साथी: ' + (allies.length ? allies.map(a => CAST[a[0]].name + ' ' + a[1]).join(', ') : 'कोई नइखे') + '</div>' +
     '<div>खिलाफ: ' + (foes.length ? foes.map(a => CAST[a[0]].name + ' ' + a[1]).join(', ') : 'कोई नइखे') + '</div>';
@@ -1508,7 +1538,7 @@ function updateGame(dt, t){
     }
   } else if (G.phase === 'arrive'){
     v.userData.legL.rotation.x *= 0.85; v.userData.legR.rotation.x *= 0.85;
-    v.rotation.y = Math.PI;
+    v.rotation.y = Math.atan2(player.x - v.position.x, player.z - v.position.z);
     G.timer -= dt;
     if (G.timer <= 0) showCard();
   } else if (G.phase === 'leave'){
@@ -1540,6 +1570,31 @@ function updateGame(dt, t){
     u.body.position.y = Math.sin(u.bob * 1.3) * 0.012;
   }
 }
+// the camera gets its own shot while somebody is talking, wherever the player has wandered to
+function gameShot(){
+  if (G.mode === 'end') return { pos: new THREE.Vector3(3.0, 7.0, -9.0), look: new THREE.Vector3(0, 1.2, -20.0), fov: 50 };
+  if (G.phase !== 'talking' || !G.villager) return null;
+  const a = G.villager.position;
+  const b = new THREE.Vector3(player.x, 0, player.z);
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 9 && dist > 0.6){
+    // a two-shot: both of them, from the side
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+    const px = -dz / dist, pz = dx / dist;
+    const side = px * mx + pz * mz > 0 ? -1 : 1;
+    const wide = Math.max(3.4, dist * 0.7);
+    return {
+      pos: new THREE.Vector3(mx + px * wide * side, 1.68 + dist * 0.06, mz + pz * wide * side),
+      look: new THREE.Vector3(mx, 1.22, mz),
+      fov: 50
+    };
+  }
+  // he has walked off: hold the speaker on his own
+  const side = a.x > 0.4 ? -1 : 1;
+  return { pos: new THREE.Vector3(a.x + side * 3.3, 2.15, a.z + 5.8), look: new THREE.Vector3(a.x, 1.28, a.z), fov: 52 };
+}
+window.__gameShot = gameShot;
 window.__gameUpdate = updateGame;
 window.__game = { G, startRound, populateQueue, showCard, choose, endRound };
 
@@ -1716,13 +1771,28 @@ function tick(){
   const want = solveCamera();
   cam.cur = cam.cur === undefined ? want.dist : cam.cur + (want.dist - cam.cur) * Math.min(1, dt * (want.dist < cam.cur ? 16 : 5));
   cam.pitchCur = cam.pitchCur === undefined ? want.pitch : cam.pitchCur + (want.pitch - cam.pitchCur) * Math.min(1, dt * 6);
-  const off = new THREE.Vector3(
-    Math.sin(cam.yaw) * Math.cos(cam.pitchCur),
-    Math.sin(cam.pitchCur),
-    Math.cos(cam.yaw) * Math.cos(cam.pitchCur)
-  ).multiplyScalar(cam.cur);
-  camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y, player.z + off.z), Math.min(1, dt * 7));
-  camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15, player.z - Math.cos(cam.yaw) * 4.2);
+  const shot = window.__gameShot ? window.__gameShot() : null;
+  if (shot){
+    if (window.__shotSnap){ camera.position.copy(shot.pos); camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shotSnap = false; }
+    camera.position.lerp(shot.pos, Math.min(1, dt * 4));
+    if (Math.abs(camera.fov - shot.fov) > 0.05){
+      camera.fov += (shot.fov - camera.fov) * Math.min(1, dt * 4);
+      camera.updateProjectionMatrix();
+    }
+    camera.lookAt(shot.look);
+  } else {
+    const off = new THREE.Vector3(
+      Math.sin(cam.yaw) * Math.cos(cam.pitchCur),
+      Math.sin(cam.pitchCur),
+      Math.cos(cam.yaw) * Math.cos(cam.pitchCur)
+    ).multiplyScalar(cam.cur);
+    camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y, player.z + off.z), Math.min(1, dt * 7));
+    camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15, player.z - Math.cos(cam.yaw) * 4.2);
+    if (Math.abs(camera.fov - 58) > 0.05){
+      camera.fov += (58 - camera.fov) * Math.min(1, dt * 4);
+      camera.updateProjectionMatrix();
+    }
+  }
 
   const dust = scene.getObjectByName('dust');
   if (dust){ dust.rotation.y = t * 0.006; dust.position.y = Math.sin(t * 0.25) * 0.25; }
