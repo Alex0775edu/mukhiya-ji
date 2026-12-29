@@ -118,18 +118,25 @@
 })();
 </script>
 <script>
-/* the game itself lives in a versioned file. A new build is a new filename, so an upload can
-   never collide with the copy already in the repo, and this page only changes when the
-   loading itself changes. */
+/* the game itself lives in a versioned file. current.json names it, so a new build is
+   one upload plus one line here: this page never has to be touched again. */
 (function(){
-  var BUILD = 'build-20261229a';
-  var s = document.createElement('script');
-  s.type = 'module';
-  s.src = './' + BUILD + '.js';
-  s.onerror = function(){ if (window.__MJ_BOOTFAIL) window.__MJ_BOOTFAIL(); };
-  document.body.appendChild(s);
+  var FALLBACK = 'build-20261229b';
+  function load(id){
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = './' + id + '.js';
+    s.onerror = function(){ if (window.__MJ_BOOTFAIL) window.__MJ_BOOTFAIL(); };
+    document.body.appendChild(s);
+  }
+  function boot(id){ load(id || FALLBACK); }
+  try {
+    fetch('./current.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ boot(j && j.build); })
+      .catch(function(){ boot(); });
+  } catch (e){ boot(); }
 })();
-</script>
 </script>
 </body>
 </html>
