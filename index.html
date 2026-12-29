@@ -797,6 +797,7 @@ function money(n){ return '₹' + n.toLocaleString('en-IN'); }
 
 function setIzzat(v){
   game.izzat = Math.max(0, Math.min(100, v));
+  if (game.izzat > (game.peak || 0)) game.peak = game.izzat;
   el.izzat.style.width = game.izzat + '%';
   const n = document.getElementById('izzatNum'); if (n) n.textContent = game.izzat;
   el.izzat.classList.toggle('low', game.izzat < 35);
@@ -917,7 +918,7 @@ function startRound(){
   game.timeLeft = ROUND_SECONDS;
   setIzzat(70); setMoney(6000); setClock(ROUND_SECONDS);
   game.deck = shuffle(DEMANDS);
-  game.builtList = []; game.missedList = []; game.chandaUsed = 0; game.works = 0; game.locked = false;
+  game.builtList = []; game.missedList = []; game.chandaUsed = 0; game.works = 0; game.locked = false; game.peak = 70;
   for (const k in built) built[k] = 0;
   $('start').classList.add('hidden');
   $('end').classList.add('hidden');
@@ -937,7 +938,7 @@ function endRound(why){
   voice.stop();
   let best = 0;
   try { best = parseInt(localStorage.getItem('mj_best') || '0', 10) || 0; } catch(e){}
-  if (game.izzat > best){ best = game.izzat; try { localStorage.setItem('mj_best', String(best)); } catch(e){} }
+  if ((game.peak || 0) > best){ best = game.peak; try { localStorage.setItem('mj_best', String(best)); } catch(e){} }
   $('endTitle').textContent = why === 'revolt' ? 'गाँव बगावत पर बा' : 'राउंड खतम';
   $('award').textContent = awardFor(game.izzat);
   $('finalScore').textContent = 'इज़्ज़त ' + game.izzat + ' / 100';
