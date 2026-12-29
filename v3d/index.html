@@ -121,7 +121,7 @@
 /* the game itself lives in a versioned file. current.json names it, so a new build is
    one upload plus one line here: this page never has to be touched again. */
 (function(){
-  var FALLBACK = 'build-20261229b';
+  var FALLBACK = 'build-20261229c';
   function load(id){
     var s = document.createElement('script');
     s.type = 'module';
@@ -131,7 +131,9 @@
   }
   function boot(id){ load(id || FALLBACK); }
   try {
-    fetch('./current.json', { cache: 'no-store' })
+    // a cache-busted manifest: the CDN keeps current.json for up to ten minutes, and a
+    // stale manifest would keep a phone on the old build long after a deploy
+    fetch('./current.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ boot(j && j.build); })
       .catch(function(){ boot(); });
