@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>मुखिया जी — Mukhiya Ji</title>
+<meta name="description" content="Mukhiya Ji: a Bhojpuri village game set in Bhimpura No. 1, Ballia. The village wants roads, water, electricity and justice. Little money, less time, keep your izzat.">
+<meta name="theme-color" content="#2e2a24">
+<style>
+  :root{
+    --paper:#fbf7ec; --card:#fbf7ec; --ink:#2b2620; --muted:#6f6455;
+    --line:#b9a887; --line2:#d8cbb0;
+    --good:#4a6b4f; --bad:#8a2f24; --accent:#3b4a44;
+    --earth:#d9cfb6;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink); background:var(--earth); overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  #wrap{height:100%; display:flex; flex-direction:column;}
+
+  /* ---------- header ---------- */
+  #hud{
+    display:flex; align-items:center; gap:12px; flex:0 0 auto;
+    padding:calc(7px + env(safe-area-inset-top)) 12px 7px;
+    background:#2e2a24; color:#efe7d6;
+    border-bottom:1px solid #1e1b17;
+  }
+  .stat{display:flex; flex-direction:column; line-height:1.15; min-width:0;}
+  .stat .k{font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; color:#b8ab93;}
+  .stat strong{font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:.01em;}
+  .stat.izzat{flex:1 1 auto; min-width:80px;}
+  .bar{height:5px; border-radius:2px; background:rgba(239,231,214,.18); overflow:hidden; margin-top:5px;}
+  .bar i{display:block; height:100%; width:70%; background:#8a9a74; transition:width .3s ease, background .3s ease;}
+  .bar i.low{background:#a4453a;}
+  #mute{
+    flex:0 0 auto; display:grid; place-items:center; width:34px; height:34px; padding:0;
+    border-radius:4px; border:1px solid #6b6152; background:transparent; color:#efe7d6; cursor:pointer;
+  }
+  #mute[aria-pressed="true"]{background:#6b2a22; border-color:#8a2f24;}
+
+  /* ---------- map ---------- */
+  #mapBox{position:relative; flex:1 1 auto; min-height:170px; overflow:hidden; background:#d9cfb6;}
+  #map{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  #villageName{
+    position:absolute; left:9px; top:8px; font-size:10.5px; font-weight:600; letter-spacing:.07em;
+    color:#4a3f31; background:rgba(251,247,236,.9); border:1px solid #b9a887; border-radius:2px;
+    padding:3px 7px; pointer-events:none; text-transform:uppercase;
+  }
+  #osmBtn{
+    position:absolute; right:9px; top:8px; font:inherit; font-size:10px; letter-spacing:.05em;
+    padding:4px 7px; border-radius:2px; border:1px solid #b9a887; background:rgba(251,247,236,.9);
+    color:#4a3f31; cursor:pointer; text-transform:uppercase;
+  }
+
+  /* ---------- card ---------- */
+  #stage{flex:0 0 auto; padding:0 8px calc(8px + env(safe-area-inset-bottom)); background:#d9cfb6;}
+  #card{
+    width:100%; max-width:640px; margin:0 auto; background:var(--card);
+    border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 -2px 10px rgba(46,42,36,.14);
+    padding:11px 13px 13px;
+  }
+  #toprow{display:flex; gap:10px; align-items:flex-start; margin-bottom:2px;}
+  #face{flex:0 0 auto; width:74px; height:90px; border:1px solid var(--line); background:#cbbfa6; display:block;}
+  #txt{flex:1 1 auto; min-width:0;}
+  #whorow{display:flex; align-items:baseline; gap:8px; margin-bottom:3px;}
+  #who{font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#7a5f3a;}
+  #place{font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-left:auto;}
+  #line{font-size:clamp(15px,4.2vw,17.5px); line-height:1.5; margin:2px 0 3px; font-weight:500;}
+  .roman{font-size:11.5px; line-height:1.4; color:#7d7264; margin:0 0 9px;}
+  #timer{height:3px; background:var(--line2); border-radius:0; overflow:hidden; margin:0 0 10px;}
+  #timerbar{display:block; height:100%; width:100%; background:#7d6a4a;}
+  #timerbar.low{background:#8a2f24;}
+  #options{display:flex; flex-direction:column; gap:6px;}
+  .opt{
+    display:flex; align-items:center; gap:9px; text-align:left; width:100%;
+    padding:10px 11px; border-radius:2px; border:1px solid var(--line); background:#fffdf6;
+    color:var(--ink); font:inherit; font-size:clamp(13.5px,3.7vw,15px); font-weight:500; line-height:1.35;
+    cursor:pointer; min-height:44px;
+  }
+  .opt .num{flex:0 0 auto; width:19px; height:19px; border-radius:1px; display:grid; place-items:center;
+    background:#eee3cc; color:#6f5a36; font-size:11px; font-weight:700;}
+  .opt .cost{margin-left:auto; font-size:11px; font-weight:600; color:#7a5f3a; white-space:nowrap; letter-spacing:.02em;}
+  .opt:hover:not(:disabled){background:#f6efdd;}
+  .opt:disabled{cursor:default;}
+  .opt.ok{border-color:#7d9a7f; background:#eef3ea;}
+  .opt.no{border-color:#b0756a; background:#f6ece9;}
+  .opt.dim{opacity:.5;}
+  #feedback{margin-top:9px; padding:8px 10px; border-radius:2px; font-size:13px; line-height:1.45;
+    background:#f1ead8; border-left:3px solid var(--line);}
+  #feedback .delta{font-weight:700; margin-right:5px; letter-spacing:.02em;}
+  #feedback.good .delta{color:var(--good);}
+  #feedback.bad .delta{color:var(--bad);}
+  #chandaRow{display:flex; gap:6px; margin-top:9px;}
+  #chanda{
+    flex:1 1 auto; padding:9px 10px; border-radius:2px; border:1px dashed var(--line); background:#f6efdd;
+    font:inherit; font-size:12px; font-weight:600; color:#5f4a2c; cursor:pointer; min-height:40px; letter-spacing:.02em;
+  }
+  #chanda:disabled{opacity:.45; cursor:default;}
+  .hidden{display:none !important;}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed; inset:0; z-index:9; display:flex; align-items:center; justify-content:center;
+    padding:12px; background:rgba(30,27,23,.72);}
+  .sheet{width:100%; max-width:580px; max-height:100%; overflow:auto; background:var(--paper);
+    border:1px solid var(--line); border-radius:3px; padding:18px 17px; box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .sheet h1{font-family:Georgia,"Noto Serif Devanagari",serif; font-size:clamp(22px,6.4vw,30px);
+    margin:0 0 3px; font-weight:600; letter-spacing:.01em;}
+  .sheet .tag{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#7a5f3a; font-weight:700; margin:0 0 12px;}
+  .sheet p{font-size:13.5px; line-height:1.55; margin:0 0 8px;}
+  .kv{display:flex; gap:9px; margin:0 0 8px; font-size:13px; line-height:1.5;}
+  .kv b{flex:0 0 auto; color:#7a5f3a; min-width:74px; font-weight:700; font-size:10.5px;
+    letter-spacing:.08em; text-transform:uppercase; padding-top:2px;}
+  .btn{display:block; width:100%; margin-top:14px; padding:13px; border-radius:2px; border:1px solid #2b3a34;
+    background:var(--accent); color:#f3ede0; font:inherit; font-size:15px; font-weight:600; letter-spacing:.04em;
+    cursor:pointer;}
+  .btn:hover{background:#32403a;}
+  .btn.ghost{background:#f6efdd; border:1px solid var(--line); color:#3a3226;}
+  .note{font-size:10.5px; color:var(--muted); margin-top:11px; line-height:1.5; letter-spacing:.01em;}
+  .bigscore{font-size:30px; font-weight:600; margin:2px 0 2px; font-variant-numeric:tabular-nums;}
+  .award{font-size:15px; font-weight:700; color:#4a3f31; margin:0 0 6px; letter-spacing:.02em;}
+  .chips{display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 2px;}
+  .chip{font-size:11px; padding:3px 7px; border-radius:2px; background:#eef3ea; color:#3c5a41; border:1px solid #c3d3c3;}
+  .chip.miss{background:#f6ece9; color:#7d3025; border-color:#ddc0b9;}
+  .sub{font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#7a5f3a; font-weight:700; margin:10px 0 0;}
+  #osmPanel{position:fixed; inset:0; z-index:20; background:rgba(30,27,23,.8); display:flex; align-items:center; justify-content:center; padding:12px;}
+  #osmPanel .box{width:100%; max-width:700px; background:var(--paper); border:1px solid var(--line); padding:10px;}
+  #osmPanel iframe{width:100%; height:min(60vh,420px); border:1px solid var(--line2); display:block;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header id="hud">
+    <div class="stat izzat"><span class="k">इज़्ज़त <b id="izzatNum" style="font-weight:700;color:#efe7d6">70</b></span>
+      <div class="bar"><i id="izzatbar"></i></div>
+    </div>
+    <div class="stat"><span class="k">पइसा</span><strong id="money">₹6,000</strong></div>
+    <div class="stat"><span class="k">समय</span><strong id="clock">2:30</strong></div>
+    <button id="mute" aria-pressed="false" aria-label="आवाज़ बंद करीं" title="आवाज़">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9h3l5-4v14l-5-4H4z"></path>
+        <path id="wave1" d="M16 8.5a5 5 0 0 1 0 7"></path>
+        <path id="wave2" d="M18.8 6a8.5 8.5 0 0 1 0 12"></path>
+        <path id="cross" d="M16.5 9.5l5 5m0-5l-5 5" style="display:none"></path>
+      </svg>
+    </button>
+  </header>
+
+  <div id="mapBox">
+    <canvas id="map" aria-label="गाँव के नक्शा"></canvas>
+    <button id="osmBtn" aria-label="OpenStreetMap पर देखीं">OSM नक्शा</button>
+  </div>
+
+  <div id="stage">
+    <section id="card">
+      <div id="toprow">
+        <canvas id="face" width="148" height="180" aria-hidden="true"></canvas>
+        <div id="txt">
+          <div id="whorow"><span id="who">—</span><span id="place"></span></div>
+          <p id="line">—</p>
+          <p id="roman" class="roman"></p>
+        </div>
+      </div>
+      <div id="timer"><i id="timerbar"></i></div>
+      <div id="options"></div>
+      <div id="chandaRow"><button id="chanda">चंदा मांगीं · +₹1,500 · इज़्ज़त −5</button></div>
+      <div id="feedback" class="hidden"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ---------- start ---------- -->
+<div id="start" class="overlay">
+  <div class="sheet">
+    <h1>मुखिया जी</h1>
+    <p class="tag">भीमपुरा नं. 1 · बरवाँ रत्ती पट्टी · बलिया, उत्तर प्रदेश</p>
+    <p><b>कहानी।</b> आप गाँव के मुखिया बाड़ीं। सड़क, पानी, बिजली, स्कूल, झगड़ा — सब आपके चबूतरा पर आवेला। पइसा थोड़ा बा, समय कम बा, आ गाँव के माँग कभी खतम ना होखे।</p>
+    <p><b>लक्ष्य।</b> राउंड खतम होखे तक <b>इज़्ज़त</b> बचाईं। काम करावल से इज़्ज़त बढ़ेला; टालल भा देर कइल से गाँव गरियावेला। इज़्ज़त शून्य भइल त गाँव बगावत कर देला।</p>
+    <div class="kv"><b>पइसा</b><span>₹6,000 से शुरू। हर काम के दाम बा — सब ना होई। जरूरत पड़े पर चौपाल से चंदा मांगीं (+₹1,500), बाकिर ओकर दाम इज़्ज़त से चुकावे के पड़ी (−5)।</span></div>
+    <div class="kv"><b>कंट्रोल</b><span>जवाब के बटन पर टैप करीं (फोन) भा क्लिक करीं (लैपटॉप)। कीबोर्ड पर 1, 2, 3 भी चलेला।</span></div>
+    <div class="kv"><b>आवाज़</b><span>हर लाइन भोजपुरी में बोलल जाई (ऊपर 🔊 से बंद/चालू)। सगरो बात स्क्रीन पर लिखल भी बा, त आवाज़ ना चलल त भी खेल पूरा चली।</span></div>
+    <div class="kv"><b>डिवाइस</b><span>फोन, टैबलेट भा लैपटॉप — कवनो आधुनिक ब्राउज़र। ना लॉगिन, ना डाउनलोड, ना पइसा। एक राउंड लगभग 2–3 मिनट।</span></div>
+    <button class="btn" id="startBtn">मुखिया बनीं</button>
+    <p class="note">नक्शा हाथ से बनावल बा। आस-पास के गाँव के नाम OpenStreetMap से लिहल बाड़न, दिशा-दूरी मोटा-मोटी बा (भीमपुरा, बेल्थरा रोड तहसील, बलिया · 26.033°N 83.771°E): किरिहरापुर, इब्राहिम पट्टी, मर्यादपुर, हरियाँव, जगनपुर, रुकुनपुरा, भिटिया माफी, मझवारा, बेल्थरा रोड, नगरा, रतनपुरा, उभाँव। सगरो कोड, नक्शा आ आवाज़ मूल बा — कवनो बाहरी चित्र भा ट्रेडमार्क नइखे। बनावल: Aditya Kumar.</p>
+  </div>
+</div>
+
+<!-- ---------- end ---------- -->
+<div id="end" class="overlay hidden">
+  <div class="sheet">
+    <h1 id="endTitle">राउंड खतम</h1>
+    <p class="award" id="award">—</p>
+    <div class="bigscore" id="finalScore">0</div>
+    <p id="endLine">—</p>
+    <p class="sub">बनल काम</p>
+    <div class="chips" id="builtChips"></div>
+    <p class="sub">टलल काम</p>
+    <div class="chips" id="missedChips"></div>
+    <p class="sub">साथी</p>
+    <div class="chips" id="allyChips"></div>
+    <p class="sub">खिलाफ</p>
+    <div class="chips" id="foeChips"></div>
+    <button class="btn" id="againBtn">फेर मुखिया बनीं</button>
+    <p class="note" id="bestNote">—</p>
+  </div>
+</div>
+
+<!-- ---------- optional live map ---------- -->
+<div id="osmPanel" class="hidden">
+  <div class="box">
+    <iframe id="osmFrame" title="OpenStreetMap" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <p class="note">नक्शा © OpenStreetMap contributors (ODbL). ई नक्शा सिरिफ देखे खातिर बा — खेल एकरा बिना भी पूरा चलेला।</p>
+    <button class="btn ghost" id="osmClose">बंद करीं</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Mukhiya Ji — one file, no libraries, no network calls needed to play.
+   Map, houses, fields and roads are drawn in code from scratch. */
+const VILLAGE_NAME = "भीमपुरा नं. 1";        // one-line change if the spelling changes
+const VILLAGE_SUB  = "बरवाँ रत्ती पट्टी, बलिया";
+const VILLAGE_LAT = 26.0334318, VILLAGE_LON = 83.7710831;
+
+/* ================= map: a village plan drawn from scratch ================= */
+const cv = document.getElementById('map');
+const cx = cv.getContext('2d');
+const VW = 1000, VH = 700;
+let W = 0, H = 0, DPR = 1;
+const view = { s: 1, ox: 0, oy: 0 };
+let K = 1;   // virtual units per screen pixel, so type stays legible at any size
+const T = { t: 0 };
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.clientWidth || 1; H = cv.clientHeight || 1;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  view.s = Math.min(W / (VW*0.94), H / (VH*0.94));
+  K = 1 / view.s;
+  view.ox = (W - VW * view.s) / 2;
+  view.oy = (H - VH * view.s) / 2;
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 150));
+// the card grows and shrinks with each demand, so keep the plan matched to its box
+if (window.ResizeObserver) new ResizeObserver(() => { resize(); if (game.demand) renderPortrait(game.demand.p || 'ramlal', game.izzat >= 40 ? 1 : -1); }).observe(document.getElementById('mapBox'));
+
+function seeded(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const paper = document.createElement('canvas');
+paper.width = VW; paper.height = VH;
+(function(){
+  const p = paper.getContext('2d');
+  p.fillStyle = '#e4dac3'; p.fillRect(0, 0, VW, VH);
+  const rnd = seeded(770231);
+  for (let i = 0; i < 9000; i++){
+    const x = rnd() * VW, y = rnd() * VH, r = 0.4 + rnd() * 1.4;
+    p.fillStyle = rnd() > 0.55 ? 'rgba(120,100,70,.07)' : 'rgba(255,252,242,.30)';
+    p.beginPath(); p.arc(x, y, r, 0, Math.PI*2); p.fill();
+  }
+  const g = p.createRadialGradient(VW/2, VH/2, VH*0.25, VW/2, VH/2, VW*0.72);
+  g.addColorStop(0, 'rgba(255,250,238,0)'); g.addColorStop(1, 'rgba(110,92,62,.16)');
+  p.fillStyle = g; p.fillRect(0, 0, VW, VH);
+})();
+
+/* where things are in the plan */
+const LM = {
+  chaupal: { x: 540, y: 322, label: 'चौपाल',    lx: 0,  ly: -52 },
+  sadak:   { x: 470, y: 486, label: 'सड़क',      lx: 0,  ly: 34  },
+  paani:   { x: 356, y: 344, label: 'हैंडपंप',   lx: 0,  ly: -34 },
+  bijli:   { x: 702, y: 300, label: 'बिजली',     lx: 0,  ly: -34 },
+  school:  { x: 806, y: 478, label: 'स्कूल',     lx: 0,  ly: 44  },
+  khet:    { x: 600, y: 606, label: 'खेत',       lx: 0,  ly: 46  },
+  pokhra:  { x: 150, y: 566, label: 'पोखरा',     lx: 0,  ly: 60  },
+  nali:    { x: 640, y: 470, label: 'गली',       lx: 0,  ly: 30  }
+};
+const built = { sadak: 0, paani: 0, bijli: 0, school: 0, khet: 0, chaupal: 0, nali: 0, pokhra: 0 };
+const BMAX  = { sadak: 3, paani: 2, bijli: 2, school: 2, khet: 2, chaupal: 2, nali: 2, pokhra: 2 };
+
+function poly(pts, fill, stroke, lw){
+  cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]);
+  cx.closePath();
+  if (fill){ cx.fillStyle = fill; cx.fill(); }
+  if (stroke){ cx.strokeStyle = stroke; cx.lineWidth = lw || 1.4; cx.stroke(); }
+}
+
+function drawPlots(){
+  const rnd = seeded(9911);
+  const plots = [
+    { pts: [[36,64],[300,54],[332,146],[302,240],[54,248]], col: '#8e9668' },
+    { pts: [[618,58],[952,68],[962,192],[640,200]],          col: '#a5a06b' },
+    { pts: [[826,214],[982,226],[986,360],[834,348]],        col: '#7f8a5b' },
+    { pts: [[296,540],[700,528],[930,560],[948,682],[282,690]], col: '#94975f' },
+    { pts: [[38,298],[192,300],[196,442],[44,452]],          col: '#858f60' },
+    { pts: [[44,470],[196,478],[204,636],[52,646]],          col: '#9a9a66' }
+  ];
+  for (const pl of plots){
+    poly(pl.pts, pl.col, 'rgba(70,62,42,.35)', 1.6);
+    // furrows inside the plot, clipped by the polygon
+    cx.save();
+    cx.beginPath(); cx.moveTo(pl.pts[0][0], pl.pts[0][1]);
+    for (let i = 1; i < pl.pts.length; i++) cx.lineTo(pl.pts[i][0], pl.pts[i][1]);
+    cx.closePath(); cx.clip();
+    let minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
+    for (const p of pl.pts){ minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); }
+    cx.strokeStyle = 'rgba(60,54,34,.16)'; cx.lineWidth = 1;
+    for (let y = minY; y < maxY; y += 9){
+      cx.beginPath(); cx.moveTo(minX - 10, y); cx.lineTo(maxX + 10, y + 4); cx.stroke();
+    }
+    for (let i = 0; i < 26; i++){
+      cx.fillStyle = 'rgba(255,252,230,.10)';
+      cx.fillRect(minX + rnd()*(maxX-minX), minY + rnd()*(maxY-minY), 2, 2);
+    }
+    cx.restore();
+  }
+}
+
+function roadPath(pts){
+  cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++){
+    const mx = (pts[i][0] + pts[i+1][0]) / 2, my = (pts[i][1] + pts[i+1][1]) / 2;
+    cx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+  }
+  cx.lineTo(pts[pts.length-1][0], pts[pts.length-1][1]);
+}
+
+const MAIN_ROAD = [[-20,468],[150,450],[310,466],[430,486],[570,470],[700,436],[860,404],[1020,372]];
+const NORTH_LANE = [[430,486],[424,398],[410,300],[404,192],[398,86]];
+const POND_LANE  = [[310,466],[252,510],[214,552]];
+
+function drawRoads(){
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  // kaccha lanes
+  for (const lane of [NORTH_LANE, POND_LANE]){
+    roadPath(lane); cx.strokeStyle = '#b8a884'; cx.lineWidth = 20; cx.stroke();
+    roadPath(lane); cx.strokeStyle = '#cdbf9e'; cx.lineWidth = 14; cx.stroke();
+    cx.setLineDash([2, 7]);
+    roadPath(lane); cx.strokeStyle = 'rgba(110,96,66,.35)'; cx.lineWidth = 14; cx.stroke();
+    cx.setLineDash([]);
+  }
+  // main road: edge, surface, then pakka dressing once built
+  const isPakka = built.sadak > 0;
+  roadPath(MAIN_ROAD); cx.strokeStyle = isPakka ? '#8f8a80' : '#a89a7c'; cx.lineWidth = 30; cx.stroke();
+  roadPath(MAIN_ROAD); cx.strokeStyle = isPakka ? '#b0aba0' : '#c9bb98'; cx.lineWidth = 23; cx.stroke();
+  if (!isPakka){
+    cx.setLineDash([3, 9]);
+    roadPath(MAIN_ROAD); cx.strokeStyle = 'rgba(110,96,66,.30)'; cx.lineWidth = 23; cx.stroke();
+    cx.setLineDash([]);
+  }
+  const paved = Math.min(1, built.sadak / BMAX.sadak);
+  if (paved > 0){
+    roadPath(MAIN_ROAD);
+    cx.strokeStyle = '#8f8a80'; cx.lineWidth = 27; cx.stroke();
+    roadPath(MAIN_ROAD);
+    cx.strokeStyle = 'rgba(60,56,48,' + (0.10 + paved * 0.18) + ')'; cx.lineWidth = 27; cx.stroke();
+    cx.setLineDash([16, 20]); cx.strokeStyle = 'rgba(240,236,226,.55)'; cx.lineWidth = 1.6;
+    roadPath(MAIN_ROAD); cx.stroke(); cx.setLineDash([]);
+  }
+}
+
+function drawPond(){
+  const pts = [[86,540],[150,516],[214,534],[228,586],[186,626],[112,620],[74,588]];
+  poly(pts, '#7f96a1', '#5f727b', 1.8);
+  cx.save();
+  cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]);
+  cx.closePath(); cx.clip();
+  cx.strokeStyle = 'rgba(226,236,238,.35)'; cx.lineWidth = 1.2;
+  for (let i = 0; i < 7; i++){
+    cx.beginPath();
+    cx.ellipse(150, 572, 26 + i*9, 9 + i*4, -0.15, 0, Math.PI*2); cx.stroke();
+  }
+  cx.restore();
+  cx.strokeStyle = 'rgba(40,30,16,.18)'; cx.lineWidth = 3;
+  cx.beginPath();
+  cx.moveTo(pts[1][0], pts[1][1] + 4); cx.quadraticCurveTo(pts[2][0], pts[2][1] + 5, pts[3][0], pts[3][1] + 3);
+  cx.stroke();
+  if (built.pokhra > 0){ // pakka ghat
+    cx.fillStyle = '#b6afa1'; cx.fillRect(104, 626, 92, 14);
+    cx.strokeStyle = 'rgba(70,62,48,.5)'; cx.lineWidth = 1;
+    for (let i = 0; i < 5; i++){ cx.beginPath(); cx.moveTo(110 + i*18, 626); cx.lineTo(110 + i*18, 640); cx.stroke(); }
+  }
+}
+
+
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * (1 + amt))));
+  g = Math.max(0, Math.min(255, Math.round(g * (1 + amt))));
+  b = Math.max(0, Math.min(255, Math.round(b * (1 + amt))));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function drawHouse(x, y, w, h, roof, courtyard){
+  // light comes from the upper right, so blocks throw a shadow down-left
+  const sx = 5, sy = 5, up = 2.5;
+  if (courtyard){
+    cx.fillStyle = 'rgba(206,192,164,.80)';
+    cx.fillRect(x - 10, y + h, w + 20, 15);
+    cx.strokeStyle = 'rgba(110,96,70,.32)'; cx.lineWidth = 1; cx.strokeRect(x - 10, y + h, w + 20, 15);
+    cx.fillStyle = 'rgba(90,76,52,.16)';
+    cx.fillRect(x - 10, y + h + 12, w + 20, 3);
+  }
+  // cast shadow
+  cx.fillStyle = 'rgba(46,34,20,.24)';
+  cx.fillRect(x - sx, y + h - 1, w + 2, sy + 1);
+  cx.fillRect(x - sx, y + sy, w + 2, h);
+  // walls, seen a little from above
+  cx.fillStyle = shade(roof, -0.42);
+  cx.fillRect(x, y + h, w, sy);
+  cx.fillStyle = shade(roof, -0.58);
+  cx.fillRect(x, y + up, sx, h);
+  // roof plane
+  cx.fillStyle = roof;
+  cx.fillRect(x + sx, y, w - sx, h - up);
+  // roof shading: lit north-east edge, shaded south-west
+  cx.fillStyle = 'rgba(255,244,222,.16)';
+  cx.fillRect(x + sx, y, w - sx, 2);
+  cx.fillStyle = 'rgba(40,26,14,.18)';
+  cx.fillRect(x + sx, y + h - up - 2, w - sx, 2);
+  cx.strokeStyle = 'rgba(38,28,18,.50)'; cx.lineWidth = 1;
+  cx.strokeRect(x + sx, y, w - sx, h - up);
+  // ridge
+  cx.strokeStyle = 'rgba(38,28,18,.28)'; cx.lineWidth = 1;
+  if (w >= h){ cx.beginPath(); cx.moveTo(x + sx, y + (h - up)*0.5); cx.lineTo(x + w, y + (h - up)*0.5); cx.stroke(); }
+  else { cx.beginPath(); cx.moveTo(x + sx + (w - sx)*0.5, y); cx.lineTo(x + sx + (w - sx)*0.5, y + h - up); cx.stroke(); }
+  // tile texture
+  cx.strokeStyle = 'rgba(38,28,18,.10)'; cx.lineWidth = 0.8;
+  for (let i = 1; i < 4; i++){
+    cx.beginPath();
+    cx.moveTo(x + sx + (w - sx)*i/4, y + 1);
+    cx.lineTo(x + sx + (w - sx)*i/4, y + h - up - 1);
+    cx.stroke();
+  }
+}
+
+function drawSettlement(){
+  const r = { a: '#9c5b45', b: '#8a6a58', c: '#a0694b', d: '#7c6a5c' };
+  drawHouse(452, 256, 62, 40, r.a, true);
+  drawHouse(524, 258, 54, 34, r.d, true);
+  drawHouse(596, 262, 46, 30, r.b, false);
+  drawHouse(430, 316, 44, 30, r.c, true);
+  drawHouse(624, 318, 58, 38, r.a, true);
+  drawHouse(468, 372, 52, 34, r.d, true);
+  drawHouse(556, 380, 62, 36, r.b, true);
+  drawHouse(648, 386, 44, 30, r.c, false);
+  drawHouse(700, 340, 40, 28, r.d, false);
+  drawHouse(390, 400, 40, 26, r.b, false);
+  // boundary wall of the school compound
+  cx.strokeStyle = 'rgba(110,96,70,.45)'; cx.lineWidth = 1.4;
+  cx.strokeRect(742, 446, 128, 78);
+}
+
+function drawSchool(){
+  drawHouse(770, 456, 74, 34, built.school > 0 ? '#8f7a63' : '#9c5b45', false);
+  if (built.school > 0){
+    cx.fillStyle = '#cfd8cf'; cx.fillRect(766, 460, 10, 26);
+    cx.fillStyle = '#3c4a44'; cx.fillRect(788, 494, 40, 18);
+  }
+}
+
+function drawChaupal(){
+  const x = LM.chaupal.x, y = LM.chaupal.y;
+  cx.fillStyle = 'rgba(46,34,20,.26)'; cx.fillRect(x - 55, y - 16, 104, 54);
+  cx.fillStyle = '#a8977a'; cx.fillRect(x - 50, y - 20, 100, 50);
+  cx.fillStyle = '#c3b394'; cx.fillRect(x - 50, y - 26, 100, 46);
+  cx.strokeStyle = 'rgba(80,68,48,.5)'; cx.lineWidth = 1.4; cx.strokeRect(x - 50, y - 26, 100, 50);
+  if (built.chaupal > 0){
+    cx.fillStyle = '#7c6a5c'; cx.fillRect(x - 34, y - 16, 68, 30);
+    cx.strokeStyle = 'rgba(40,32,22,.5)'; cx.strokeRect(x - 34, y - 16, 68, 30);
+    cx.beginPath(); cx.moveTo(x - 34, y - 1); cx.lineTo(x + 34, y - 1); cx.stroke();
+  }
+}
+
+function drawTree(x, y, r){
+  cx.fillStyle = 'rgba(40,32,18,.26)';
+  cx.beginPath(); cx.arc(x - r*0.30, y + r*0.34, r*0.98, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#4f5c37';
+  cx.beginPath(); cx.arc(x, y, r, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#5e6c42';
+  cx.beginPath(); cx.arc(x - r*0.22, y - r*0.24, r*0.62, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = 'rgba(150,165,110,.45)';
+  cx.beginPath(); cx.arc(x - r*0.34, y - r*0.36, r*0.26, 0, Math.PI*2); cx.fill();
+}
+
+function drawTrees(){
+  const spots = [[252,152,20],[560,120,17],[900,250,16],[118,340,15],[664,624,18],[884,624,16],[318,612,15],[62,180,14],[700,190,13],[410,208,12]];
+  for (const s of spots) drawTree(s[0], s[1], s[2]);
+}
+
+function drawHandpump(){
+  const x = LM.paani.x, y = LM.paani.y;
+  cx.fillStyle = 'rgba(60,50,34,.20)'; cx.fillRect(x - 12, y - 6, 30, 20);
+  cx.fillStyle = '#c6c2b8'; cx.fillRect(x - 16, y - 12, 32, 24);
+  cx.strokeStyle = 'rgba(80,74,62,.55)'; cx.lineWidth = 1.2; cx.strokeRect(x - 16, y - 12, 32, 24);
+  cx.fillStyle = '#6f7570'; cx.beginPath(); cx.arc(x, y, 5, 0, Math.PI*2); cx.fill();
+  cx.strokeStyle = '#6f7570'; cx.lineWidth = 2.4;
+  cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + 16, y + 10); cx.stroke();
+  if (built.paani > 0){
+    cx.fillStyle = '#8aa3ab';
+    cx.beginPath(); cx.arc(x + 26, y + 16, 7, 0, Math.PI*2); cx.fill();
+    cx.fillStyle = 'rgba(138,163,171,.35)';
+    cx.beginPath(); cx.ellipse(x + 12, y + 18, 22, 8, 0, 0, Math.PI*2); cx.fill();
+  }
+}
+
+function drawPoles(){
+  const poles = [[702,300],[560,286],[842,320],[470,276]];
+  cx.strokeStyle = 'rgba(50,44,34,.55)'; cx.lineWidth = 1.2;
+  for (let i = 0; i < poles.length - 1; i++){
+    cx.beginPath(); cx.moveTo(poles[i][0], poles[i][1]);
+    cx.quadraticCurveTo((poles[i][0]+poles[i+1][0])/2, (poles[i][1]+poles[i+1][1])/2 + 10, poles[i+1][0], poles[i+1][1]);
+    cx.stroke();
+  }
+  for (const p of poles){
+    cx.strokeStyle = 'rgba(40,32,18,.22)'; cx.lineWidth = 1.6;
+    cx.beginPath(); cx.moveTo(p[0] - 2, p[1] + 2); cx.lineTo(p[0] - 13, p[1] + 11); cx.stroke();
+    cx.fillStyle = 'rgba(40,32,18,.22)'; cx.beginPath(); cx.arc(p[0]-1, p[1]+1, 4, 0, Math.PI*2); cx.fill();
+    cx.fillStyle = '#6b5b4a'; cx.beginPath(); cx.arc(p[0], p[1], 4, 0, Math.PI*2); cx.fill();
+  }
+  if (built.bijli > 0){
+    for (const p of [[470,276],[560,286],[842,320]]){
+      const g = cx.createRadialGradient(p[0], p[1], 2, p[0], p[1], 26);
+      g.addColorStop(0, 'rgba(246,232,180,.50)'); g.addColorStop(1, 'rgba(246,232,180,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(p[0], p[1], 26, 0, Math.PI*2); cx.fill();
+    }
+  }
+}
+
+function drawNeighbours(){
+  const list = [
+    { n: 'किरिहरापुर',    km: 2.9,  x: 250, y: 300 },
+    { n: 'इब्राहिम पट्टी', km: 8.8,  x: 262, y: 190 },
+    { n: 'मर्यादपुर',      km: 11.4, x: 404, y: 84  },
+    { n: 'बेल्थरा रोड',    km: 12.2, x: 648, y: 152 },
+    { n: 'उभाँव',          km: 14.8, x: 792, y: 74  },
+    { n: 'नगरा',           km: 12.3, x: 846, y: 646 },
+    { n: 'रतनपुरा',        km: 12.9, x: 424, y: 650 },
+    { n: 'मझवारा',         km: 12.2, x: 196, y: 392 }
+  ];
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const v of list){
+    cx.strokeStyle = 'rgba(110,96,70,.30)'; cx.lineWidth = 1*K; cx.setLineDash([4*K, 7*K]);
+    cx.beginPath(); cx.moveTo(540, 322); cx.lineTo(v.x, v.y); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = 'rgba(70,60,44,.75)';
+    cx.beginPath(); cx.arc(v.x, v.y, 2.4*K, 0, Math.PI*2); cx.fill();
+    cx.font = '600 ' + (11.5*K) + 'px "Noto Sans Devanagari", system-ui, sans-serif';
+    const w = cx.measureText(v.n).width + 8*K;
+    cx.fillStyle = 'rgba(232,224,204,.86)';
+    cx.fillRect(v.x - w/2, v.y + 5*K, w, 15*K);
+    cx.fillStyle = '#453a2a'; cx.fillText(v.n, v.x, v.y + 12.5*K);
+    cx.font = '500 ' + (8.5*K) + 'px system-ui, sans-serif';
+    cx.fillStyle = 'rgba(69,58,42,.8)'; cx.fillText(v.km.toFixed(1) + ' km', v.x, v.y + 27*K);
+  }
+}
+
+function label(text, x, y, size){
+  const s = (size || 11) * K;
+  cx.font = '600 ' + s + 'px "Noto Sans Devanagari", system-ui, sans-serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const w = cx.measureText(text).width + 7*K;
+  cx.fillStyle = 'rgba(232,224,204,.82)';
+  cx.fillRect(x - w/2, y - s*0.75, w, s*1.55);
+  cx.fillStyle = '#3f362a';
+  cx.fillText(text, x, y + 1);
+}
+
+function drawMarker(){
+  const d = game.demand;
+  if (!d || game.mode !== 'play') return;
+  const lm = LM[d.place] || LM.chaupal;
+  const frac = Math.max(0, Math.min(1, game.demandLeft / game.demandTotal));
+  const x = lm.x, y = lm.y;
+  cx.strokeStyle = 'rgba(138,47,36,.85)'; cx.lineWidth = 1.6*K;
+  cx.beginPath(); cx.arc(x, y, 13*K, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac); cx.stroke();
+  cx.fillStyle = '#8a2f24';
+  cx.beginPath(); cx.arc(x, y, 3.6*K, 0, Math.PI*2); cx.fill();
+  // a small tag naming the demand, sitting just above the pin
+  cx.font = '700 ' + (10.5*K) + 'px "Noto Sans Devanagari", system-ui, sans-serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const t = d.tag;
+  const w = cx.measureText(t).width + 9*K;
+  const tx = Math.max(w/2 + 2, Math.min(VW - w/2 - 2, x)), ty = y - 21*K;
+  cx.fillStyle = 'rgba(251,247,236,.95)'; cx.fillRect(tx - w/2, ty - 7*K, w, 14*K);
+  cx.strokeStyle = 'rgba(138,47,36,.8)'; cx.lineWidth = 1; cx.strokeRect(tx - w/2, ty - 7*K, w, 14*K);
+  cx.fillStyle = '#8a2f24'; cx.fillText(t, tx, ty);
+}
+
+function drawMap(){
+  cx.save();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = '#d9cfb6'; cx.fillRect(0, 0, W, H);
+  const ps = Math.max(W / VW, H / VH);
+  cx.drawImage(paper, (W - VW*ps)/2, (H - VH*ps)/2, VW*ps, VH*ps);
+  cx.restore();
+  cx.save();
+  cx.setTransform(DPR*view.s, 0, 0, DPR*view.s, DPR*view.ox, DPR*view.oy);
+  cx.drawImage(paper, 0, 0);
+  drawPlots();
+  drawPond();
+  drawTrees();
+  drawRoads();
+  drawSettlement();
+  drawSchool();
+  drawChaupal();
+  drawHandpump();
+  drawPoles();
+  drawNeighbours();
+  const act = game.demand && game.mode === 'play' ? game.demand.place : null;
+  const tags = [['sadak','सड़क',0,34],['paani','हैंडपंप',0,-30],['bijli','बिजली',0,-30],
+                ['school','स्कूल',0,44],['chaupal','चौपाल',0,-48],['khet','खेत',0,46],['pokhra','पोखरा',0,62]];
+  for (const t of tags){
+    if (t[0] === act) continue;
+    label(t[1], LM[t[0]].x + t[2], LM[t[0]].y + t[3]);
+  }
+  drawMarker();
+  cx.restore();
+
+  // sheet furniture, drawn at screen scale
+  cx.save();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bx = view.ox, by = view.oy, bw = VW*view.s, bh = VH*view.s;
+  const room = (by + bh + 46 < H);
+  if (by > -1 && by + bh < H + 1){
+    cx.strokeStyle = 'rgba(110,96,70,.5)'; cx.lineWidth = 1;
+    cx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+  }
+
+  // title block, top-left, like a land-office plan
+  const tbW = Math.min(W - 120, 208), tbH = 66, tbX = 10, tbY = 10;
+  cx.fillStyle = 'rgba(251,247,236,.94)';
+  cx.fillRect(tbX, tbY, tbW, tbH);
+  cx.strokeStyle = 'rgba(110,96,70,.65)'; cx.lineWidth = 1; cx.strokeRect(tbX, tbY, tbW, tbH);
+  cx.fillStyle = '#6f6455';
+  cx.font = '600 8px system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  cx.fillText('गाँव के नक्शा', tbX + 8, tbY + 15);
+  cx.fillStyle = '#2b2620'; cx.font = '700 13px "Noto Sans Devanagari", system-ui, sans-serif';
+  cx.fillText(VILLAGE_NAME, tbX + 8, tbY + 32);
+  cx.fillStyle = '#4a3f31'; cx.font = '500 9.5px "Noto Sans Devanagari", system-ui, sans-serif';
+  cx.fillText(VILLAGE_SUB, tbX + 8, tbY + 46);
+  cx.fillStyle = '#6f6455'; cx.font = '500 8px system-ui, sans-serif';
+  cx.fillText(VILLAGE_LAT.toFixed(3) + '°N  ' + VILLAGE_LON.toFixed(3) + '°E', tbX + 8, tbY + 58);
+
+  // legend, bottom-left, above the caption
+  const lgY = by + bh + 22;
+  cx.font = '600 9px "Noto Sans Devanagari", system-ui, sans-serif';
+  const items = [['#9c5b45','घर'],['#8e9668','खेत'],['#7f96a1','पोखरा'],['#c9bb98','सड़क'],['#c3b394','चौपाल']];
+  let lx = 12;
+  if (room)
+  for (const it of (room ? items : [])){
+    cx.fillStyle = it[0]; cx.fillRect(lx, lgY - 7, 9, 7);
+    cx.strokeStyle = 'rgba(74,63,49,.5)'; cx.lineWidth = 0.8; cx.strokeRect(lx, lgY - 7, 9, 7);
+    cx.fillStyle = 'rgba(74,63,49,.75)'; cx.fillText(it[1], lx + 12, lgY);
+    lx += 14 + cx.measureText(it[1]).width;
+  }
+
+  const nx = W - 22, ny = room ? by + bh + 44 : H - 46;
+  cx.strokeStyle = 'rgba(74,63,49,.75)'; cx.fillStyle = 'rgba(74,63,49,.85)'; cx.lineWidth = 1.2;
+  cx.beginPath(); cx.moveTo(nx, ny + 16); cx.lineTo(nx, ny - 10); cx.stroke();
+  cx.beginPath(); cx.moveTo(nx, ny - 16); cx.lineTo(nx - 5, ny - 6); cx.lineTo(nx + 5, ny - 6); cx.closePath(); cx.fill();
+  cx.font = '600 9px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText('उ', nx, ny + 24);
+  cx.textAlign = 'left';
+  cx.fillStyle = 'rgba(74,63,49,.62)';
+  cx.font = '500 8.5px "Noto Sans Devanagari", system-ui, sans-serif';
+  const cap = 'हाथ से बनावल · आस-पास के गाँव के नाम OpenStreetMap से · दिशा-दूरी अंदाज़न';
+  const capY = room ? lgY + 16 : H - 7;
+  const cw = cx.measureText(cap).width;
+  cx.fillStyle = 'rgba(232,224,204,.82)'; cx.fillRect(8, capY - 9, cw + 8, 13);
+  cx.fillStyle = 'rgba(74,63,49,.75)'; cx.fillText(cap, 12, capY);
+  cx.restore();
+}
+
+/* ================= voice (browser speech, Hindi base) ================= */
+const voice = {
+  on: true, synth: window.speechSynthesis || null, v: null, last: 0, ready: false,
+  pick(){
+    if (!this.synth) return;
+    const vs = this.synth.getVoices() || [];
+    this.v = vs.find(x => /^hi([-_]|$)/i.test(x.lang)) || vs.find(x => /hindi/i.test(x.name)) || null;
+    this.ready = vs.length > 0;
+  },
+  init(){
+    if (!this.synth) { this.on = false; return; }
+    this.pick();
+    this.synth.addEventListener('voiceschanged', () => this.pick());
+    try { if (localStorage.getItem('mj_mute') === '1') this.on = false; } catch(e){}
+  },
+  say(text, force){
+    if (!this.on || !this.synth || !text) return;
+    const now = Date.now();
+    if (!force && now - this.last < 1400) return;
+    this.last = now;
+    try {
+      this.synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'hi-IN'; if (this.v) u.voice = this.v;
+      const who = CAST[this.speaker];
+      u.rate = who ? who.rate : 0.94; u.pitch = who ? who.pitch : 1.0; u.volume = 1;
+      this.synth.speak(u);
+    } catch(e){}
+  },
+  stop(){ try { if (this.synth) this.synth.cancel(); } catch(e){} }
+};
+
+/* ================= the village's demands ================= */
+/* t = work type, place = where on the map, tag = short map label.
+   o = options: c = cost in rupees, i = izzat change, res = what the village says after. */
+const CAST = {
+  ramlal:  { name:'रामलाल यादव',   role:'किसान',        pitch:0.95, rate:0.95 },
+  sunita:  { name:'सुनीता देवी',    role:'औरत',          pitch:1.15, rate:1.0  },
+  bhola:   { name:'भोला (लाइनमैन)', role:'बिजली विभाग',  pitch:1.0,  rate:1.05 },
+  master:  { name:'मास्टर साहेब',   role:'स्कूल',        pitch:0.92, rate:0.95 },
+  maai:    { name:'बूढ़ी माई',       role:'गाँव के बुजुर्ग', pitch:1.05, rate:0.85 },
+  fulwa:   { name:'फुलवा देवी',     role:'औरत',          pitch:1.12, rate:1.0  },
+  ramdin:  { name:'रामदीन',         role:'किसान',        pitch:0.95, rate:0.95 },
+  babuji:  { name:'बाबूजी',         role:'लइका के बाप',   pitch:0.9,  rate:0.92 },
+  ladka:   { name:'लइका',           role:'स्कूल के लइकन',  pitch:1.25, rate:1.15 },
+  sachiv:  { name:'सचिव बाबू',      role:'नया क्लर्क',     pitch:1.18, rate:1.08 },
+  pradhan: { name:'प्रधान जी',       role:'प्रधान',        pitch:0.82, rate:0.9  },
+  jangli:  { name:'जंगली बाबू',     role:'ठेकेदार',       pitch:0.78, rate:0.88 },
+  chaprasi:{ name:'चपरासी',         role:'हरकारा',        pitch:1.28, rate:1.2  }
+};
+
+const DEMANDS = [
+  { t:'sadak', place:'sadak', tag:'सड़क', who:'रामलाल यादव', p:'ramlal', c:'ramlal', cost:1800,
+    line:'मुखिया जी, सड़क पर बड़का गड्ढा बा। बरखा में कीचड़ हो जाला, लइका स्कूल नइखे जा पावत।',
+    ro:'Mukhiya ji, sadak par bada gaddha ba. Barkha me kichad ho jala, laika school naikhe ja paawat.',
+    o:[ {t:'आजे गड्ढा भरवा दीं', c:1800, i:9, res:'गड्ढा भर गइल। लइका स्कूल जाए लागलन, गाँव खुश बा।'},
+        {t:'पहिले दूसर काम, ई बाद में', c:0, i:-10, res:'कीचड़ में लइका गिरल। लोग बोललन — “मुखिया जी, ई का हो?”'} ] },
+
+  { t:'paani', place:'paani', tag:'पानी', who:'सुनीता देवी', p:'sunita', c:'sunita', cost:1500,
+    line:'हैंडपंप सूख गइल बा, मुखिया जी। औरतन के दूर पोखरा तक पानी भरे जाए के पड़त बा।',
+    ro:'Handpump sookh gail ba, mukhiya ji. Auratan ke door pokhra tak paani bhare jaae ke parat ba.',
+    o:[ {t:'पंप ठीक करवा दीं', c:1500, i:9, res:'पंप चल गइल, ठंढा पानी आइल। औरतन हाँसलीं।'},
+        {t:'अभी ना, पइसा नइखे', c:0, i:-10, res:'औरतन दूर से पानी लेके आइलीं, मुँह फुला के।'} ] },
+
+  { t:'bijli', place:'bijli', tag:'बिजली', who:'भोला प्रसाद', p:'bhola', c:'bhola', cost:2000,
+    line:'बिजली के तार ढीला लटकत बा। रात में अंधेरा रहेला, कवनो दिन आग लागी।',
+    ro:'Bijli ke taar dheela latkat ba. Raat me andhera rahela, kavno din aag laagi.',
+    o:[ {t:'तार ठीक करवा दीं', c:2000, i:9, res:'तार कस गइल, बत्ती जरल। गाँव में उजास भइल।'},
+        {t:'टाल दीं, अभी ना', c:0, i:-11, res:'रात में फेर अंधेरा। लोग बोलल — “मुखिया जी सुतल बाड़न।”'} ] },
+
+  { t:'jhagda', place:'chaupal', tag:'झगड़ा', who:'दूनो भाई — रामू आ श्यामू', p:['ramdin','babuji'], c:'ramdin', cost:0,
+    line:'मुखिया जी, दू गो भाई जमीन पर झगड़त बाड़न। बड़का कहत बा कि पूरा खेत ओकर बा।',
+    ro:'Mukhiya ji, do go bhai jameen par jhagadat baaran. Badka kehat ba ki pura khet okar ba.',
+    o:[ {t:'आधा-आधा बाँट दीं', c:0, i:8, res:'दूनो भाई मान गइलन। पंच बोललन — “न्याव भइल।”'},
+        {t:'बड़का के पूरा दे दीं', c:0, i:-9, res:'छोटका भाई रोवत चल गइल। गाँव में कुड़बुड़।'},
+        {t:'कुछ ना करीं, आपे निपटाईं', c:0, i:-6, res:'झगड़ा बढ़त गइल, दूनो पंचायत के दुहाई देत रहलन।'} ] },
+
+  { t:'jhagda', place:'khet', tag:'फसल', who:'किसान रामदीन', p:'ramdin', c:'ramdin', cost:0,
+    line:'गाय दूसर के खेत में घुस के फसल खा गइल। किसान नाराज़ बा, मुखिया जी।',
+    ro:'Gaay doosar ke khet me ghus ke fasal kha gail. Kisaan naraaz ba, mukhiya ji.',
+    o:[ {t:'गाय मालिक से नुकसान भराईं', c:0, i:8, res:'नुकसान के भरपाई भइल। दूनो पक्ष शांत भइलन।'},
+        {t:'किसान के चुप करा दीं', c:0, i:-9, res:'किसान बोलल — “मुखिया जी के आँखि नइखे!”'},
+        {t:'गाय ज़ब्त कर लीं', c:0, i:-7, res:'गाय के मालिक रोवत चल गइल, गाँव में बेचैनी।'} ] },
+
+  { t:'jhagda', place:'chaupal', tag:'दहेज', who:'लइकी के माई', p:'fulwa', c:'fulwa', cost:0,
+    line:'शादी में लइकी वाला पर दहेज के दबाव बा, मुखिया जी। घर के हालत ठीक नइखे।',
+    ro:'Shaadi me laiki waala par dahej ke dabaav ba, mukhiya ji. Ghar ke haalat theek naikhe.',
+    o:[ {t:'दहेज मना — पंचायत में समझाईं', c:0, i:9, res:'पंचायत बइठल, दहेज के बात बंद भइल। लइकी के माई हल्का भइल।'},
+        {t:'जे मांगत बा, दे दीं', c:0, i:-10, res:'कर्ज़ लेके दहेज दिहल गइल। गाँव में चरचा — “मुखिया जी कमजोर बाड़न।”'},
+        {t:'हमका का, आपे निपटाईं', c:0, i:-6, res:'बात बढ़ल, लोग कहलन — मुखिया जी मुँह छिपा के बइठल बाड़न।'} ] },
+
+  { t:'school', place:'school', tag:'स्कूल', who:'मास्टर साहेब', p:'master', c:'master', cost:2200,
+    line:'स्कूल के छत टपकत बा। बरखा में पढ़ाई बंद हो जाला, मुखिया जी।',
+    ro:'School ke chhat tapat ba. Barkha me padhaai band ho jala, mukhiya ji.',
+    o:[ {t:'छत ठीक करवा दीं', c:2200, i:9, res:'छत पक्का भइल। लइका फेर पढ़े बइठलन।'},
+        {t:'अगिला महीना देखब', c:0, i:-9, res:'बरखा में क्लास बंद। मास्टर साहेब नाराज़।'} ] },
+
+  { t:'nali', place:'nali', tag:'नाली', who:'गली के लोग', p:'fulwa', c:'fulwa', cost:1200,
+    line:'गली के नाली बह गइल बा। बदबू से रहल ना जाला, मच्छर बढ़ गइल बाड़न।',
+    ro:'Gali ke naali bah gail ba. Badbu se rahal na jala, machhar badh gail baaran.',
+    o:[ {t:'नाली पक्की करवा दीं', c:1200, i:8, res:'नाली बन गइल। गली साफ, लोग खुश।'},
+        {t:'बाद में देखब', c:0, i:-9, res:'बदबू बढ़ल। लोग नाक धर के निकलत बाड़न।'} ] },
+
+  { t:'pokhra', place:'pokhra', tag:'घाट', who:'फुलवा देवी', p:'fulwa', c:'fulwa', cost:1600,
+    line:'पोखरा के घाट टूट गइल बा। औरतन के पानी भरे में डर लागेला।',
+    ro:'Pokhra ke ghaat toot gail ba. Auratan ke paani bhare me dar laagela.',
+    o:[ {t:'घाट पक्का करवा दीं', c:1600, i:9, res:'घाट बन गइल। औरतन बिना डर पानी भरलीं।'},
+        {t:'सिरिफ पत्थर रखवा दीं', c:700, i:4, res:'पत्थर रखल गइल। काम चलाऊ भइल, पूरा ना।'},
+        {t:'टाल दीं', c:0, i:-10, res:'एगो लइकी फिसल पड़ल। गाँव में गुस्सा।'} ] },
+
+  { t:'chaupal', place:'chaupal', tag:'चौपाल', who:'पंच लोग', p:['master','babuji'], c:'master', cost:1400,
+    line:'चौपाल के छप्पर उड़ गइल बा। बइठे के जगह नइखे बचल, मुखिया जी।',
+    ro:'Chaupal ke chhappar ud gail ba. Baithe ke jagah naikhe bachal, mukhiya ji.',
+    o:[ {t:'नया छप्पर डलवा दीं', c:1400, i:8, res:'छप्पर बन गइल। पंच फेर चौपाल पर बइठलन।'},
+        {t:'पेड़ के नीचे बइठीं', c:0, i:-7, res:'पंच लोग बोललन — “मुखिया जी के चौपाल भी नइखे।”'} ] },
+
+  { t:'khet', place:'khet', tag:'नहर', who:'किसान संघ', p:'ramdin', c:'ramdin', cost:2000,
+    line:'नहर नइखे, मुखिया जी। फसल सूखत बा, धान के खेत पीयर पड़ल बाड़न।',
+    ro:'Nahar naikhe, mukhiya ji. Fasal sookhat ba, dhaan ke khet peeyar padal baaran.',
+    o:[ {t:'नहर के काम शुरू करा दीं', c:2000, i:10, res:'पानी खेत तक पहुँचल। किसानन के चेहरा खिलल।'},
+        {t:'कुआँ खुदवा दीं', c:900, i:4, res:'कुआँ बनल, थोड़ा पानी। पूरा खेत ना बचल।'},
+        {t:'कुछ ना करीं', c:0, i:-11, res:'फसल सूख गइल। किसानन ने मुँह फेर लिहलन।'} ] },
+
+  { t:'jhagda', place:'paani', tag:'पानी', who:'दू गो परिवार', p:['sunita','bhola'], c:'sunita', cost:0,
+    line:'दू गो परिवार एकही नल पर झगड़त बाड़न। पानी के बँटवारा ना हो पावत।',
+    ro:'Do go parivaar ekahi nal par jhagadat baaran. Paani ke batwara na ho paawat.',
+    o:[ {t:'दूनो के लगे समय बाँट दीं', c:0, i:7, res:'सुबह एक, साँझ दूसर। झगड़ा शांत भइल।'},
+        {t:'एक परिवार के नल बंद करा दीं', c:0, i:-8, res:'ओह परिवार के औरतन रोवलीं। गाँव में नाइंसाफी के चरचा।'},
+        {t:'जे जोर वाला बा, ओकर', c:0, i:-9, res:'कमजोर परिवार चुप हो गइल, बाकिर दिल में गुस्सा।'} ] },
+
+  { t:'jhagda', place:'chaupal', tag:'माई', who:'बूढ़ी माई', p:'maai', c:'maai', cost:0,
+    line:'बूढ़ी माई के तीन गो लइका बाड़न, कोई ना देखत। माई रोवत बाड़ी, मुखिया जी।',
+    ro:'Budhi maai ke teen go laika baaran, koi na dekhat. Maai rowat baari, mukhiya ji.',
+    o:[ {t:'तीनो से महीना-महीना खरचा तय कराईं', c:0, i:9, res:'तीनो लइका मान गइलन। माई के चूल्हा फेर जरल।'},
+        {t:'माई के आश्रम भेज दीं', c:0, i:-9, res:'माई रोवत चल गइल। गाँव में सन्नाटा।'},
+        {t:'कुछ ना करीं', c:0, i:-7, res:'माई दुआर पर बइठल रहि गइल। लोग बोलल — “मुखिया जी, ई ठीक नइखे।”'} ] },
+
+  { t:'jhagda', place:'chaupal', tag:'इल्ज़ाम', who:'लइका के बाबूजी', p:'babuji', c:'babuji', cost:0,
+    line:'एगो लइका पर मोबाइल चोरी के इल्ज़ाम लागल बा — बिना कवनो सबूत के।',
+    ro:'Ego laika par mobile chori ke ilzaam laagal ba — bina kavno saboot ke.',
+    o:[ {t:'बिना सबूत सज़ा ना — जाँच कराईं', c:0, i:9, res:'जाँच में लइका बेगुनाह निकलल। गाँव बोलल — “न्याव भइल।”'},
+        {t:'लइका के पिटाई करा दीं', c:0, i:-10, res:'बेगुनाह लइका मारल गइल। ओकर बाबूजी पंचायत में रोवलन।'},
+        {t:'चुप रहीं', c:0, i:-6, res:'इल्ज़ाम चलत रहल, लइका डेरा में छिपल रहल।'} ] },
+
+  { t:'sadak', place:'sadak', tag:'रस्ता', who:'स्कूल के लइकन', p:'ladka', c:'ladka', cost:1700,
+    line:'स्कूल जाए के रस्ता कच्चा बा। बरखा में बंद हो जाला, लइका भीगत बाड़न।',
+    ro:'School jaae ke rasta kachcha ba. Barkha me band ho jala, laika bheegat baaran.',
+    o:[ {t:'रस्ता पक्का करवा दीं', c:1700, i:9, res:'रस्ता बन गइल। लइका सूखा पैर स्कूल पहुँचलन।'},
+        {t:'अभी ना', c:0, i:-9, res:'लइका कीचड़ में फँसल रहलन। माई-बाप नाराज़।'} ] },
+
+  { t:'bijli', place:'bijli', tag:'ट्रांसफार्मर', who:'गाँव के लोग', p:['bhola','ramlal'], c:'bhola', cost:2500,
+    line:'ट्रांसफार्मर जल गइल बा। तीन दिन से अंधेरा, पंखा ना चलत, दूध फटत बा।',
+    ro:'Transformer jal gail ba. Teen din se andhera, pankha na chalat, doodh phatat ba.',
+    o:[ {t:'ट्रांसफार्मर बदलवा दीं', c:2500, i:10, res:'बत्ती जरल। पूरा गाँव में आवाज़ — “मुखिया जी जिंदाबाद!”'},
+        {t:'टाल दीं', c:0, i:-11, res:'चौथका दिन भी अंधेरा। लोग बोलल — “वोट देवे के फायदा नइखे।”'} ] },
+  { t:'sadak', place:'sadak', tag:'ठेका', who:'जंगली बाबू', p:'jangli', c:'jangli', cost:1600,
+    line:'मुखिया जी, सड़क के ठेका हमरे हाथ में बा। हमका बिना पूछे काम शुरू भइल त ठेका रुक जाई।',
+    ro:'Mukhiya ji, sadak ke theka hamre haath me ba. Hamka bina poochhe kaam shuru bhail ta theka ruk jaai.',
+    o:[ {t:'जंगली बाबू से सौदा करीं (₹400 उनका)', c:2000, i:6, rel:{jangli:16}, res:'जंगली बाबू मुस्कुरा के चल गइलन। ठेका चालू, काम शुरू।'},
+        {t:'उनका बाईपास करीं, सीधे काम कराईं', c:2400, i:9, rel:{jangli:-16}, res:'काम भइल, बाकिर जंगली बाबू दाँत खिसका के बोललन — “देखी, आगे का होला।”'},
+        {t:'आज टाल दीं', c:0, i:-10, rel:{jangli:-6}, res:'ठेका अटकल। गाँव बोलल — “मुखिया जी जंगली से डेरात बाड़न।”'} ] },
+
+  { t:'school', place:'school', tag:'श्रेय', who:'प्रधान जी', p:'pradhan', c:'pradhan', cost:1800,
+    line:'स्कूल के नया कमरा मंजूर भइल बा। श्रेय प्रधान के मिली — ई त हमरे पंचायत के काम बा।',
+    ro:'School ke naya kamra manzoor bhail ba. Shrey pradhan ke mili — ee ta hamre panchayat ke kaam ba.',
+    o:[ {t:'श्रेय प्रधान जी के दीं, काम करा दीं', c:1800, i:4, rel:{pradhan:16}, res:'प्रधान जी खुश। फीता काटल गइल, कमरा बनल।'},
+        {t:'काम आप कराईं, श्रेय ना दीं', c:1800, i:9, rel:{pradhan:-14}, res:'कमरा बनल, बाकिर प्रधान जी मुँह फेर लिहलन।'},
+        {t:'अभी टाल दीं', c:0, i:-9, rel:{pradhan:-8}, res:'कमरा अटकल। प्रधान जी बोललन — “मुखिया जी के का जल्दी बा?”'} ] },
+
+  { t:'paani', place:'paani', tag:'कागज', who:'सचिव बाबू', p:'sachiv', c:'sachiv', cost:400,
+    line:'मुखिया जी, हैंडपंप के मरम्मत के कागज अभी तक नइखे भरल। बिना रजिस्टर, पइसा ना निकलल जाई।',
+    ro:'Mukhiya ji, handpump ke marammat ke kagaj abhi tak naikhe bharal. Bina register, paisa na nikal jaai.',
+    o:[ {t:'कागज पूरा करवा दीं', c:400, i:8, rel:{sachiv:14}, res:'सचिव बाबू ने फाइल भरल। मरम्मत के पइसा मंजूर।'},
+        {t:'बाद में देखब', c:0, i:-8, rel:{sachiv:-10}, res:'फाइल अधूरी रहि गइल। सचिव बाबू बोललन — “ईहो ना होखे त कइसे चली?”'} ] },
+
+  { t:'jhagda', place:'chaupal', tag:'खबर', who:'चपरासी', p:'chaprasi', c:'chaprasi', cost:0,
+    line:'मुखिया जी, सुने बानी — पोखरा के तरफ दू गो घर में आग लागल बा, लोग दौड़त बाड़न।',
+    ro:'Mukhiya ji, sune bani — pokhra ke taraf do go ghar me aag laagal ba, log daudat baaran.',
+    o:[ {t:'चपरासी के तुरते भेजीं, पता करीं', c:200, i:7, rel:{chaprasi:14}, res:'चपरासी दौड़ल, आग बुझल। गाँव बोलल — “मुखिया जी के खबर सबसे पहिले पहुँचेला।”'},
+        {t:'अफवाह होई, ना सुनीं', c:0, i:-9, rel:{chaprasi:-12}, res:'आग फैलल। चपरासी बोलल — “हम कहले रहीं, मुखिया जी ना सुनलन।”'} ] },
+];
+
+const ABUSE = [
+  'अरे मुखिया जी, आप त सुतल बाड़ीं! गाँव के हालत देखीं।',
+  'अइसन मुखिया के का काम! हमनी के वोट बेकार गइल।',
+  'चुनाव में देख लेब, मुखिया जी!',
+  'गाँव के दुख कवनो ना सुनत बा।',
+  'सरम आवेला, मुखिया जी — गाँव के मुँह में कालिख लागल बा।'
+];
+const PRAISE = [
+  'बढ़िया मुखिया जी! गाँव आपके साथ बा।',
+  'ई त मुखिया जी के काम भइल!',
+  'गाँव बोलत बा — ईहो मुखिया काम के बा।'
+];
+
+/* ================= game ================= */
+const ROUND_SECONDS = 150;
+const game = {
+  mode: 'start', izzat: 70, money: 6000, timeLeft: ROUND_SECONDS,
+  demand: null, demandLeft: 0, demandTotal: 14, locked: false, waitT: 0,
+  deck: [], builtList: [], missedList: [], chandaUsed: 0, chandaMax: 3, best: 0, works: 0, rel: {}
+};
+
+const $ = id => document.getElementById(id);
+const el = { izzat:$('izzatbar'), money:$('money'), clock:$('clock'), who:$('who'), place:$('place'),
+  line:$('line'), ro:$('roman'), tbar:$('timerbar'), opts:$('options'), fb:$('feedback'),
+  chanda:$('chanda'), card:$('card') };
+
+function shuffle(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function money(n){ return '₹' + n.toLocaleString('en-IN'); }
+
+function setIzzat(v){
+  game.izzat = Math.max(0, Math.min(100, v));
+  if (game.izzat > (game.peak || 0)) game.peak = game.izzat;
+  el.izzat.style.width = game.izzat + '%';
+  const n = document.getElementById('izzatNum'); if (n) n.textContent = game.izzat;
+  el.izzat.classList.toggle('low', game.izzat < 35);
+}
+function setMoney(v){ game.money = Math.max(0, v); el.money.textContent = money(game.money); }
+function setClock(sec){
+  const s = Math.max(0, Math.ceil(sec));
+  el.clock.textContent = Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function nextDemand(){
+  if (game.deck.length === 0) game.deck = shuffle(DEMANDS);
+  const d = game.deck.pop();
+  game.demand = d;
+  game.locked = false;
+  game.demandTotal = d.t === 'jhagda' ? 13 : 14;
+  game.demandLeft = game.demandTotal;
+  el.who.textContent = d.who + (CAST[d.c] ? ' · ' + CAST[d.c].role : '');
+  renderPortrait(d.p || 'ramlal', game.izzat >= 40 ? 1 : -1);
+  el.place.textContent = LM[d.place].label;
+  el.line.textContent = d.line;
+  el.ro.textContent = d.ro || '';
+  el.fb.className = 'hidden'; el.fb.textContent = '';
+  el.chanda.disabled = game.chandaUsed >= game.chandaMax;
+  el.chanda.textContent = 'चंदा मांगीं · +₹1,500 · इज़्ज़त −5' + (game.chandaUsed ? ' (' + (game.chandaMax - game.chandaUsed) + ' बाकी)' : '');
+  renderOptions(d);
+  resize();
+  voice.speaker = d.c;
+  voice.say(d.line, true);
+}
+
+function optCost(d, o){
+  const against = (game.rel[d.c] || 0) <= 25;
+  return against && o.c > 0 ? Math.round(o.c * 1.3 / 50) * 50 : o.c;
+}
+
+function renderOptions(d){
+  el.opts.innerHTML = '';
+  d.o.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    const cost = optCost(d, o);
+    const tooMuch = cost > game.money;
+    if (tooMuch) b.classList.add('dim');
+    b.disabled = tooMuch;
+    b.innerHTML = '<span class="num">' + (i+1) + '</span><span class="t"></span>' +
+      (o.c > 0 ? '<span class="cost">' + money(cost) + (tooMuch ? ' · पइसा कम' : ((game.rel[d.c]||0) <= 25 ? ' · रुकावट' : '')) + '</span>' : '');
+    b.querySelector('.t').textContent = o.t;
+    b.addEventListener('click', () => choose(i));
+    el.opts.appendChild(b);
+  });
+}
+
+function choose(i){
+  if (game.mode !== 'play' || game.locked) return;
+  const d = game.demand, o = d.o[i];
+  const cost = optCost(d, o);
+  if (!o || cost > game.money) return;
+  game.locked = true;
+  setMoney(game.money - cost);
+  setIzzat(game.izzat + o.i);
+  const good = o.i >= 0;
+  if (o.c > 0 && o.i > 0){
+    built[d.t] = Math.min(BMAX[d.t] || 2, (built[d.t] || 0) + 1);
+    game.builtList.push(d.tag); game.works++;
+  }
+  if (o.i < 0) game.missedList.push(d.tag);
+  [...el.opts.children].forEach((b, k) => {
+    b.disabled = true;
+    if (k === i) b.classList.add(good ? 'ok' : 'no');
+  });
+  const rel = o.rel || (d.c ? { [d.c]: (o.i >= 0 ? 8 : -12) } : {});
+  const relTxt = [];
+  for (const k in rel){
+    game.rel[k] = Math.max(0, Math.min(100, (game.rel[k] || 45) + rel[k]));
+    relTxt.push((CAST[k] ? CAST[k].name : k) + ' ' + (rel[k] > 0 ? '+' : '') + rel[k]);
+  }
+  el.fb.className = good ? 'good' : 'bad';
+  el.fb.innerHTML = '<span class="delta">' + (o.i >= 0 ? '+' : '') + o.i + ' इज़्ज़त</span>';
+  el.fb.appendChild(document.createTextNode(o.res + (relTxt.length ? ' (' + relTxt.join(' · ') + ')' : '')));
+  voice.speaker = d.c;
+  voice.say(o.res, true);
+  game.waitT = 2.2;
+  if (game.izzat <= 0){ endRound('revolt'); }
+}
+
+function ignoreDemand(){
+  if (game.mode !== 'play' || game.locked) return;
+  const d = game.demand;
+  game.locked = true;
+  setIzzat(game.izzat - 12);
+  game.missedList.push(d.tag);
+  [...el.opts.children].forEach(b => { b.disabled = true; });
+  el.fb.className = 'bad';
+  el.fb.innerHTML = '<span class="delta">−12 इज़्ज़त</span>';
+  el.fb.appendChild(document.createTextNode('देर हो गइल। ' + ABUSE[Math.floor(Math.random()*ABUSE.length)]));
+  voice.say('देर हो गइल। ' + ABUSE[Math.floor(Math.random()*ABUSE.length)], true);
+  game.waitT = 2.2;
+  if (game.izzat <= 0) endRound('revolt');
+}
+
+function askChanda(){
+  if (game.mode !== 'play' || game.chandaUsed >= game.chandaMax) return;
+  game.chandaUsed++;
+  setMoney(game.money + 1500);
+  setIzzat(game.izzat - 5);
+  el.chanda.disabled = game.chandaUsed >= game.chandaMax;
+  el.chanda.textContent = 'चंदा मांगीं · +₹1,500 · इज़्ज़त −5' + (game.chandaUsed < game.chandaMax ? ' (' + (game.chandaMax - game.chandaUsed) + ' बाकी)' : '');
+  voice.say('चंदा उठल, बाकिर गाँव कुड़बुड़ा गइल।', true);
+  if (game.demand) renderOptions(game.demand);
+}
+
+function tick(dt){
+  T.t += dt;
+  if (game.mode !== 'play') return;
+  game.timeLeft -= dt;
+  setClock(game.timeLeft);
+  if (game.locked){
+    game.waitT -= dt;
+    if (game.waitT <= 0 && game.mode === 'play') nextDemand();
+  } else {
+    game.demandLeft -= dt;
+    const f = Math.max(0, game.demandLeft / game.demandTotal);
+    el.tbar.style.width = (f * 100) + '%';
+    el.tbar.classList.toggle('low', f < 0.34);
+    if (game.demandLeft <= 0) ignoreDemand();
+  }
+  if (game.timeLeft <= 0 && game.mode === 'play') endRound('time');
+}
+
+function startRound(){
+  game.mode = 'play';
+  game.timeLeft = ROUND_SECONDS;
+  setIzzat(70); setMoney(6000); setClock(ROUND_SECONDS);
+  game.deck = shuffle(DEMANDS);
+  game.builtList = []; game.missedList = []; game.chandaUsed = 0; game.works = 0; game.locked = false; game.peak = 70;
+  game.rel = {}; for (const k in CAST) game.rel[k] = 45;
+  for (const k in built) built[k] = 0;
+  $('start').classList.add('hidden');
+  $('end').classList.add('hidden');
+  nextDemand();
+}
+
+function awardFor(v){
+  if (v >= 85) return 'गाँव के सच्चा मुखिया';
+  if (v >= 65) return 'ठीक-ठाक मुखिया';
+  if (v >= 40) return 'गाँव अधूरा खुश';
+  if (v > 0)   return 'गाँव नाराज़ बा';
+  return 'गाँव बगावत पर बा';
+}
+
+function endRound(why){
+  game.mode = 'end';
+  voice.stop();
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('mj_best') || '0', 10) || 0; } catch(e){}
+  if ((game.peak || 0) > best){ best = game.peak; try { localStorage.setItem('mj_best', String(best)); } catch(e){} }
+  $('endTitle').textContent = why === 'revolt' ? 'गाँव बगावत पर बा' : 'राउंड खतम';
+  $('award').textContent = awardFor(game.izzat);
+  $('finalScore').textContent = 'इज़्ज़त ' + game.izzat + ' / 100';
+  const lines = {
+    revolt: 'इज़्ज़त खतम — गाँव वालन ने मुखिया बदले के बात कहलन।',
+    time:  'दिन खतम भइल। जवन बनल, बनल; जवन ना बनल, ओकर दाग रहि गइल।'
+  };
+  $('endLine').textContent = lines[why] || '';
+  const bc = $('builtChips'), mc = $('missedChips');
+  bc.innerHTML = ''; mc.innerHTML = '';
+  const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
+  uniq(game.builtList).forEach(t => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = t; bc.appendChild(s); });
+  uniq(game.missedList).forEach(t => { const s = document.createElement('span'); s.className = 'chip miss'; s.textContent = t; mc.appendChild(s); });
+  const ac = $('allyChips'), fc = $('foeChips');
+  ac.innerHTML = ''; fc.innerHTML = '';
+  const ranked = Object.keys(CAST).map(k => [k, game.rel[k] || 45]);
+  const allies = ranked.filter(r => r[1] >= 53).sort((a,b) => b[1]-a[1]).slice(0,3);
+  const foes = ranked.filter(r => r[1] <= 37).sort((a,b) => a[1]-b[1]).slice(0,3);
+  allies.forEach(([k,v]) => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = CAST[k].name + ' ' + v; ac.appendChild(s); });
+  foes.forEach(([k,v]) => { const s = document.createElement('span'); s.className = 'chip miss'; s.textContent = CAST[k].name + ' ' + v; fc.appendChild(s); });
+  if (!allies.length) ac.innerHTML = '<span class="chip miss">कोई ना</span>';
+  if (!foes.length) fc.innerHTML = '<span class="chip">कोई ना</span>';
+  if (!game.builtList.length) bc.innerHTML = '<span class="chip miss">कुछ ना</span>';
+  if (!game.missedList.length) mc.innerHTML = '<span class="chip">कुछ ना</span>';
+  const hook = game.izzat >= 65
+    ? 'गाँव कहत बा: “अगिला बार नहर आ स्कूल पहिले करीं।”'
+    : 'गाँव कहत बा: “अगिला बार काम टालीं ना — वोट याद बा।”';
+  $('bestNote').textContent = hook + '  सबसे ढेर इज़्ज़त: ' + best + '/100 · काम पूरा: ' + game.works;
+  $('end').classList.remove('hidden');
+  voice.say(game.izzat >= 65 ? 'बढ़िया मुखिया जी, गाँव खुश बा।' : 'गाँव नाराज़ बा, मुखिया जी।', true);
+}
+
+/* ---------- wiring ---------- */
+$('startBtn').addEventListener('click', () => { voice.init(); startRound(); });
+$('againBtn').addEventListener('click', () => startRound());
+el.chanda.addEventListener('click', askChanda);
+$('mute').addEventListener('click', () => {
+  voice.on = !voice.on;
+  $('mute').setAttribute('aria-pressed', String(!voice.on));
+  $('wave1').style.display = voice.on ? '' : 'none';
+  $('wave2').style.display = voice.on ? '' : 'none';
+  $('cross').style.display = voice.on ? 'none' : '';
+  if (!voice.on) voice.stop();
+  try { localStorage.setItem('mj_mute', voice.on ? '0' : '1'); } catch(e){}
+  if (voice.on) voice.say('आवाज़ चालू भइल।', true);
+});
+document.addEventListener('keydown', e => {
+  if (game.mode !== 'play' || game.locked) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 9){ const b = el.opts.children[n-1]; if (b && !b.disabled) b.click(); }
+});
+$('osmBtn').addEventListener('click', () => {
+  const f = $('osmFrame');
+  if (!f.src) f.src = 'https://www.openstreetmap.org/export/embed.html?bbox=83.7111%2C25.9834%2C83.8311%2C26.0834&layer=mapnik&marker=' + VILLAGE_LAT + '%2C' + VILLAGE_LON;
+  $('osmPanel').classList.remove('hidden');
+});
+$('osmClose').addEventListener('click', () => $('osmPanel').classList.add('hidden'));
+
+resize();
+setIzzat(game.izzat); setMoney(game.money); setClock(game.timeLeft);
+window.__mj = game;
+
+function frame(now){
+  const dt = Math.min(0.05, (now - (frame.last || now)) / 1000);
+  frame.last = now;
+  drawMap();
+  tick(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+
+<script>
+"use strict";
+/* ---------- portraits: the people of Bhimpura ----------
+   Painted with canvas paths and gradients: sun-worn skin, a hard key light from
+   the upper right, cast shadows, stubble, worn cloth. Each villager is a fixed
+   set of parameters, so the same person comes back with the same face. */
+const PEOPLE = {
+  ramlal: { skin:'#8f6140', light:'#b5835a', skinDark:'#4e3119', cloth:'#cdc4ab', cloth2:'#a8482c',
+            hair:'#211811', age:0.55, stubble:0.95, stache:0.6, wear:'gamchha', sex:'m', brow:1.15, jaw:0.92, eye:'#3f2a19' },
+  sunita: { skin:'#a5714b', light:'#c69367', skinDark:'#5e3c25', cloth:'#7f2c33', cloth2:'#c19a45',
+            hair:'#1a1210', age:0.38, stubble:0, stache:0, wear:'pallu', sex:'f', brow:0.92, jaw:0.84, bindi:true, eye:'#33200f' },
+  bhola:  { skin:'#8c5e3c', light:'#ab7a52', skinDark:'#4d3019', cloth:'#566469', cloth2:'#2b3439',
+            hair:'#191410', age:0.32, stubble:0.35, stache:0.9, wear:'topi', sex:'m', brow:1.0, jaw:0.9, eye:'#37230f' },
+  master: { skin:'#a67a55', light:'#c49a70', skinDark:'#5f4127', cloth:'#d5cfba', cloth2:'#7a6a4c',
+            hair:'#6b665c', age:0.75, stubble:0.4, stache:0.55, wear:'none', sex:'m', brow:1.05, jaw:0.88, specs:true, eye:'#43331f' },
+  maai:   { skin:'#8a6042', light:'#a87a56', skinDark:'#46301f', cloth:'#ded8c9', cloth2:'#a99d85',
+            hair:'#c4bfb4', age:1.0, stubble:0, stache:0, wear:'pallu', sex:'f', brow:0.8, jaw:0.76, bindi:true, eye:'#43301c' },
+  fulwa:  { skin:'#a06a45', light:'#bd885f', skinDark:'#573827', cloth:'#2b6353', cloth2:'#c19a45',
+            hair:'#1e150f', age:0.52, stubble:0, stache:0, wear:'pallu', sex:'f', brow:0.95, jaw:0.84, bindi:true, eye:'#362312' },
+  ramdin: { skin:'#94663f', light:'#b07f55', skinDark:'#503219', cloth:'#c6bca0', cloth2:'#796538',
+            hair:'#1f160f', age:0.64, stubble:0.9, stache:0.75, wear:'gamchha', sex:'m', brow:1.1, jaw:0.95, eye:'#3d2a17' },
+  babuji: { skin:'#9a6b46', light:'#b98a60', skinDark:'#53361f', cloth:'#c3bba8', cloth2:'#857556',
+            hair:'#291e15', age:0.48, stubble:0.65, stache:0.95, wear:'topi', sex:'m', brow:1.1, jaw:0.92, eye:'#3a2716' },
+  ladka:  { skin:'#a9764e', light:'#c4926a', skinDark:'#5b3c26', cloth:'#889298', cloth2:'#465257',
+            hair:'#181110', age:0.15, stubble:0.1, stache:0, wear:'none', sex:'m', brow:0.9, jaw:0.8, eye:'#352310' }
+};
+
+function headPath(ctx, cx, cy, rx, ry, jaw){
+  const j = jaw || 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - ry);
+  ctx.bezierCurveTo(cx + rx*0.62, cy - ry*1.02, cx + rx*0.98, cy - ry*0.72, cx + rx*0.99, cy - ry*0.22);
+  ctx.bezierCurveTo(cx + rx*0.99, cy + ry*0.10, cx + rx*j*1.06, cy + ry*0.44, cx + rx*j*0.86, cy + ry*0.72);
+  ctx.bezierCurveTo(cx + rx*j*0.62, cy + ry*0.98, cx + rx*0.30, cy + ry*1.02, cx, cy + ry*1.02);
+  ctx.bezierCurveTo(cx - rx*0.30, cy + ry*1.02, cx - rx*j*0.62, cy + ry*0.98, cx - rx*j*0.86, cy + ry*0.72);
+  ctx.bezierCurveTo(cx - rx*j*1.06, cy + ry*0.44, cx - rx*0.99, cy + ry*0.10, cx - rx*0.99, cy - ry*0.22);
+  ctx.bezierCurveTo(cx - rx*0.98, cy - ry*0.72, cx - rx*0.62, cy - ry*1.02, cx, cy - ry);
+  ctx.closePath();
+}
+
+function blob(ctx, x, y, r, col, alpha){
+  const g = ctx.createRadialGradient(x, y, r*0.12, x, y, r);
+  g.addColorStop(0, col.replace('ALPHA', alpha));
+  g.addColorStop(1, col.replace('ALPHA', 0));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+}
+
+function grain(ctx, w, h, n){
+  for (let i = 0; i < n; i++){
+    ctx.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.04) + ')';
+    ctx.fillRect(Math.random()*w, Math.random()*h, 1, 1);
+    ctx.fillStyle = 'rgba(0,0,0,' + (Math.random()*0.05) + ')';
+    ctx.fillRect(Math.random()*w, Math.random()*h, 1, 1);
+  }
+}
+
+function seeded(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const GEO = { cx: 50, cy: 48, rx: 19.5, ry: 24.5 };
+
+/* cloth a woman draws over her head, painted before the face */
+function coverBack(ctx, P, g){
+  if (P.wear !== 'pallu') return;
+  const {cx, cy, rx, ry} = g;
+  const shape = () => {
+    ctx.beginPath();
+    ctx.moveTo(cx - rx*1.75, 122);
+    ctx.quadraticCurveTo(cx - rx*1.62, cy - ry*0.95, cx - rx*1.05, cy - ry*1.30);
+    ctx.quadraticCurveTo(cx, cy - ry*1.62, cx + rx*1.05, cy - ry*1.30);
+    ctx.quadraticCurveTo(cx + rx*1.62, cy - ry*0.95, cx + rx*1.75, 122);
+    ctx.closePath();
+  };
+  shape();
+  const cg = ctx.createLinearGradient(cx - rx*1.6, cy - ry, cx + rx*1.6, 120);
+  cg.addColorStop(0, 'rgba(0,0,0,.55)'); cg.addColorStop(0.42, P.cloth); cg.addColorStop(1, 'rgba(0,0,0,.35)');
+  ctx.fillStyle = P.cloth; ctx.fill();
+  ctx.fillStyle = cg; ctx.fill();
+  // folds running down from the crown
+  // broad soft folds, not lines
+  for (let i = -2; i <= 2; i++){
+    blob(ctx, cx + i*rx*1.02, cy + ry*0.9, 16, 'rgba(0,0,0,ALPHA)', i % 2 ? 0.10 : 0.16);
+  }
+  for (let i = -1; i <= 1; i++){
+    blob(ctx, cx + i*rx*1.25 + 4, cy - ry*0.5, 12, 'rgba(255,255,255,ALPHA)', 0.06);
+  }
+}
+
+function portraitHead(ctx, P, mood){
+  const {cx, cy, rx, ry} = GEO;
+
+  // ---- backdrop
+  const bg = ctx.createLinearGradient(0, 0, 55, 120);
+  bg.addColorStop(0, '#332e26'); bg.addColorStop(0.42, '#1d1a15'); bg.addColorStop(1, '#0b0907');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 100, 120);
+  blob(ctx, 72, 24, 58, 'rgba(255,208,150,ALPHA)', 0.18);
+  blob(ctx, 14, 100, 66, 'rgba(0,0,0,ALPHA)', 0.50);
+  blob(ctx, 96, 118, 52, 'rgba(0,0,0,ALPHA)', 0.45);
+  blob(ctx, 4, 8, 44, 'rgba(0,0,0,ALPHA)', 0.35);
+
+  coverBack(ctx, P, { cx, cy, rx, ry });
+
+  // ---- shoulders and cloth
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-8, 122);
+  ctx.bezierCurveTo(-2, 100, 18, 90, 34, 86);
+  ctx.quadraticCurveTo(50, 82, 66, 86);
+  ctx.bezierCurveTo(82, 90, 102, 100, 108, 122);
+  ctx.closePath();
+  ctx.clip();
+  ctx.fillStyle = P.cloth; ctx.fillRect(-8, 78, 116, 46);
+  const cg = ctx.createLinearGradient(14, 84, 88, 122);
+  cg.addColorStop(0, 'rgba(255,246,225,.16)'); cg.addColorStop(0.4, 'rgba(0,0,0,.06)'); cg.addColorStop(1, 'rgba(0,0,0,.62)');
+  ctx.fillStyle = cg; ctx.fillRect(-8, 78, 116, 46);
+  // worn folds, low contrast
+  ctx.strokeStyle = 'rgba(0,0,0,.11)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  for (const x of [20, 44, 74, 92]){
+    ctx.beginPath(); ctx.moveTo(x, 122); ctx.quadraticCurveTo(x - 6, 104, x + 5, 88); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1.6;
+  for (const x of [31, 61, 85]){
+    ctx.beginPath(); ctx.moveTo(x, 122); ctx.quadraticCurveTo(x - 4, 106, x + 6, 90); ctx.stroke();
+  }
+  // collar shadow
+  ctx.fillStyle = 'rgba(0,0,0,.42)';
+  ctx.beginPath(); ctx.moveTo(38, 84); ctx.quadraticCurveTo(50, 104, 62, 84); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // ---- neck, tapered, with the jaw's cast shadow
+  const neck = ctx.createLinearGradient(36, 66, 66, 94);
+  neck.addColorStop(0, P.skinDark); neck.addColorStop(0.5, '#6a4529'); neck.addColorStop(1, '#2b1b12');
+  ctx.fillStyle = neck;
+  ctx.beginPath();
+  ctx.moveTo(cx - 8.2, 66); ctx.lineTo(cx + 8.2, 66);
+  ctx.quadraticCurveTo(cx + 10.5, 82, cx + 11.5, 93);
+  ctx.lineTo(cx - 11.5, 93);
+  ctx.quadraticCurveTo(cx - 10.5, 82, cx - 8.2, 66);
+  ctx.closePath(); ctx.fill();
+  blob(ctx, cx, 72, 16, 'rgba(0,0,0,ALPHA)', 0.45);
+  blob(ctx, cx + 7, 84, 7, 'rgba(255,220,175,ALPHA)', 0.14);
+
+  // ---- head base
+  headPath(ctx, cx, cy, rx, ry, P.jaw);
+  const hg = ctx.createLinearGradient(cx - rx*0.8, cy - ry*0.7, cx + rx*0.8, cy + ry*0.9);
+  hg.addColorStop(0, '#2c1c10'); hg.addColorStop(0.30, P.skinDark); hg.addColorStop(0.62, P.skin); hg.addColorStop(0.86, P.light); hg.addColorStop(1, P.skin);
+  ctx.fillStyle = hg; ctx.fill();
+
+  ctx.save();
+  headPath(ctx, cx, cy, rx, ry, P.jaw); ctx.clip();
+  // core shadow on the shaded side
+  const sg = ctx.createLinearGradient(cx - rx*1.02, cy - ry*0.3, cx - rx*0.02, cy + ry*0.2);
+  sg.addColorStop(0, 'rgba(16,8,3,.80)'); sg.addColorStop(0.55, 'rgba(16,8,3,.28)'); sg.addColorStop(1, 'rgba(16,8,3,0)');
+  ctx.fillStyle = sg; ctx.fillRect(cx - rx, cy - ry, rx, ry*2);
+  // light on the forehead and cheekbone
+  blob(ctx, cx + 4.5, cy - ry*0.60, 14, 'rgba(255,238,204,ALPHA)', 0.50);
+  blob(ctx, cx + 7.5, cy + 1.5, 8, 'rgba(255,222,180,ALPHA)', 0.34);
+  // temple hollow and jaw shadow
+  blob(ctx, cx - rx*0.70, cy - ry*0.40, 8, 'rgba(20,10,4,ALPHA)', 0.40);
+  blob(ctx, cx + 2, cy + ry*0.86, 15, 'rgba(18,9,3,ALPHA)', 0.34);
+  // brow ridge casts down
+  blob(ctx, cx, cy - ry*0.30, 12, 'rgba(18,9,3,ALPHA)', 0.26);
+  // eye sockets
+  blob(ctx, cx - rx*0.42, cy - 1, 7, 'rgba(18,9,3,ALPHA)', 0.34);
+  blob(ctx, cx + rx*0.42, cy - 1, 7, 'rgba(18,9,3,ALPHA)', 0.34);
+  // cheek hollow under the bone
+  blob(ctx, cx - rx*0.48, cy + 8, 8, 'rgba(24,12,5,ALPHA)', 0.20);
+  // the shaded side melts into the background
+  const eg = ctx.createLinearGradient(cx - rx*1.02, 0, cx - rx*0.55, 0);
+  eg.addColorStop(0, 'rgba(10,6,3,.70)'); eg.addColorStop(1, 'rgba(10,6,3,0)');
+  ctx.fillStyle = eg; ctx.fillRect(cx - rx, cy - ry, rx*0.5, ry*2);
+  ctx.restore();
+
+  // ---- ears, sitting on top of the head's edge
+  for (const s of [-1, 1]){
+    const ex = cx + s*(rx*1.04);
+    ctx.fillStyle = P.skinDark;
+    ctx.beginPath(); ctx.ellipse(ex, cy + 3, 3.0, 5.2, s*0.16, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,214,170,.10)';
+    ctx.beginPath(); ctx.ellipse(ex + s*0.4, cy + 2.2, 1.4, 2.4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(16,8,3,.40)';
+    ctx.beginPath(); ctx.ellipse(ex + s*0.6, cy + 3.6, 1.3, 2.6, 0, 0, Math.PI*2); ctx.fill();
+  }
+
+  return { cx, cy, rx, ry };
+}
+
+function faceFeatures(ctx, P, g, mood){
+  const {cx, cy, rx, ry} = g;
+  const fx = cx - 1.6;   // the face is turned a little to his left
+  const eyeY = cy - 1.0, eyeDx = rx*0.42, eyeW = 3.9, eyeH = 1.45;
+
+  // brows
+  for (const s of [-1, 1]){
+    const bx = fx + s*eyeDx*(s < 0 ? 0.93 : 1.03);
+    ctx.strokeStyle = P.hair; ctx.lineWidth = 1.7*P.brow; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - s*eyeW*1.15, eyeY - 4.6);
+    ctx.quadraticCurveTo(bx + s*0.5, eyeY - 6.4 - P.brow, bx + s*eyeW*1.05, eyeY - 4.4);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,224,186,.10)'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(bx - s*eyeW*0.9, eyeY - 6.6); ctx.quadraticCurveTo(bx, eyeY - 7.6, bx + s*eyeW*0.9, eyeY - 6.4); ctx.stroke();
+  }
+
+  // eyes
+  for (const s of [-1, 1]){
+    const ex = fx + s*eyeDx*(s < 0 ? 0.93 : 1.03);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex - eyeW, eyeY + 0.2);
+    ctx.quadraticCurveTo(ex, eyeY - eyeH*1.5, ex + eyeW, eyeY + 0.2);
+    ctx.quadraticCurveTo(ex, eyeY + eyeH*1.25, ex - eyeW, eyeY + 0.2);
+    ctx.closePath();
+    ctx.fillStyle = '#a4977f'; ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = P.eye;
+    ctx.beginPath(); ctx.arc(ex + s*0.3, eyeY + 0.1, eyeH*1.15, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0d0806';
+    ctx.beginPath(); ctx.arc(ex + s*0.3, eyeY + 0.1, eyeH*0.55, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,252,244,.9)';
+    ctx.beginPath(); ctx.arc(ex + s*0.3 - eyeH*0.45, eyeY - eyeH*0.35, 0.55, 0, Math.PI*2); ctx.fill();
+    // lid shadow inside the eye
+    ctx.fillStyle = 'rgba(14,7,3,.60)';
+    ctx.beginPath(); ctx.ellipse(ex, eyeY - eyeH*1.15, eyeW*1.15, eyeH*0.95, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    // upper lash line
+    ctx.strokeStyle = 'rgba(16,9,5,.92)'; ctx.lineWidth = 1.15; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ex - eyeW, eyeY + 0.1);
+    ctx.quadraticCurveTo(ex, eyeY - eyeH*1.65, ex + eyeW, eyeY + 0.1); ctx.stroke();
+    // lower lid
+    ctx.strokeStyle = 'rgba(78,46,26,.45)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(ex - eyeW*0.9, eyeY + eyeH*0.9);
+    ctx.quadraticCurveTo(ex, eyeY + eyeH*1.5, ex + eyeW*0.9, eyeY + eyeH*0.9); ctx.stroke();
+    if (P.age > 0.4){
+      blob(ctx, ex, eyeY + eyeH*2.4, 4.2, 'rgba(60,32,16,ALPHA)', 0.18);
+      ctx.strokeStyle = 'rgba(48,26,12,.30)'; ctx.lineWidth = 0.7;
+      for (let i = 0; i < 2; i++){
+        ctx.beginPath();
+        ctx.moveTo(ex + s*(eyeW + 1.2), eyeY - 0.4 + i*2.2);
+        ctx.lineTo(ex + s*(eyeW + 3.8), eyeY - 1.6 + i*3.0); ctx.stroke();
+      }
+    }
+  }
+
+  // nose
+  const ny = cy + 9.5, nx = fx + 0.4;
+  ctx.fillStyle = 'rgba(255,226,186,.22)';
+  ctx.beginPath();
+  ctx.moveTo(nx + 1.0, cy - 5); ctx.quadraticCurveTo(nx + 3.6, cy + 3, nx + 2.2, ny - 1.4);
+  ctx.lineTo(nx - 0.8, ny - 1.4); ctx.quadraticCurveTo(nx - 1.2, cy + 3, nx - 1.4, cy - 5);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,22,10,.42)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(nx - 2.8, cy - 4);
+  ctx.quadraticCurveTo(nx - 5.6, cy + 4, nx - 4.0, ny - 0.6); ctx.stroke();
+  blob(ctx, nx - 1.4, ny + 0.4, 5.6, 'rgba(26,14,6,ALPHA)', 0.38);
+  ctx.fillStyle = 'rgba(34,18,9,.8)';
+  ctx.beginPath(); ctx.ellipse(nx - 3.2, ny + 0.9, 1.35, 0.85, 0.35, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(nx + 3.2, ny + 0.9, 1.35, 0.85, -0.35, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,228,190,.14)';
+  ctx.beginPath(); ctx.ellipse(nx + 0.6, ny - 2.2, 1.8, 1.1, 0, 0, Math.PI*2); ctx.fill();
+
+  // mouth
+  const my = cy + 14.6, mx = fx + 0.8;
+  ctx.fillStyle = 'rgba(112,54,40,.60)';
+  ctx.beginPath();
+  ctx.moveTo(mx - 5.2, my); ctx.quadraticCurveTo(mx - 2, my - 2.0, mx, my - 1.2);
+  ctx.quadraticCurveTo(mx + 2, my - 2.0, mx + 5.2, my);
+  ctx.quadraticCurveTo(mx, my + 1.0, mx - 5.2, my); ctx.fill();
+  ctx.fillStyle = 'rgba(146,74,54,.50)';
+  ctx.beginPath();
+  ctx.moveTo(mx - 4.6, my + 0.6); ctx.quadraticCurveTo(mx, my + 3.4, mx + 4.6, my + 0.6);
+  ctx.quadraticCurveTo(mx, my + 1.4, mx - 4.6, my + 0.6); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,18,10,.9)'; ctx.lineWidth = 1.15; ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (mood >= 0){ ctx.moveTo(mx - 5.4, my + 0.2); ctx.quadraticCurveTo(mx, my + 1.2, mx + 5.4, my + 0.2); }
+  else { ctx.moveTo(mx - 5.4, my + 1.4); ctx.quadraticCurveTo(mx, my - 1.0, mx + 5.4, my + 1.4); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,226,192,.16)';
+  ctx.beginPath(); ctx.ellipse(mx, my + 2.4, 2.6, 0.8, 0, 0, Math.PI*2); ctx.fill();
+  blob(ctx, mx, my + 5.2, 5.6, 'rgba(26,14,6,ALPHA)', 0.34);
+
+  // moustache
+  if (P.stache > 0){
+    ctx.fillStyle = P.hair;
+    ctx.beginPath();
+    ctx.moveTo(mx - 5.8, my - 2.0);
+    ctx.quadraticCurveTo(mx - 2, my - 4.2 - 2.2*P.stache, mx, my - 2.6);
+    ctx.quadraticCurveTo(mx + 2, my - 4.2 - 2.2*P.stache, mx + 5.8, my - 2.0);
+    ctx.quadraticCurveTo(mx, my - 0.6, mx - 5.8, my - 2.0);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.07)';
+    ctx.beginPath(); ctx.ellipse(cx - 1.2, my - 3.6, 2.0, 0.55, 0, 0, Math.PI*2); ctx.fill();
+  }
+
+  // stubble: fine grit on jaw, chin and upper lip
+  if (P.stubble > 0){
+    ctx.save();
+    headPath(ctx, cx, cy, rx, ry, P.jaw); ctx.clip();
+    blob(ctx, cx, cy + ry*0.68, 12, 'rgba(26,16,10,ALPHA)', 0.10 + P.stubble*0.16);
+    const rnd = seeded(9182);
+    ctx.fillStyle = 'rgba(22,15,10,' + (0.07 + P.stubble*0.15) + ')';
+    const n = Math.round(360*P.stubble);
+    for (let i = 0; i < n; i++){
+      const x = cx - rx*0.70 + rnd()*rx*1.40;
+      const y = cy + ry*0.34 + rnd()*ry*0.60;
+      ctx.fillRect(x, y, 0.5, 0.5);
+    }
+    ctx.restore();
+  }
+
+  // age
+  if (P.age > 0.3){
+    ctx.strokeStyle = 'rgba(44,24,11,' + (0.12 + P.age*0.24) + ')'; ctx.lineWidth = 0.8;
+    for (let i = 0; i < Math.round(P.age*3.4); i++){
+      const fy = cy - ry*0.55 + i*3.0;
+      ctx.beginPath(); ctx.moveTo(cx - rx*0.30, fy); ctx.quadraticCurveTo(cx, fy - 1.6, cx + rx*0.30, fy); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(cx - rx*0.22, cy + 6.5); ctx.quadraticCurveTo(cx - rx*0.33, cy + 11.5, cx - rx*0.19, cy + 15.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + rx*0.22, cy + 6.5); ctx.quadraticCurveTo(cx + rx*0.33, cy + 11.5, cx + rx*0.19, cy + 15.5); ctx.stroke();
+    if (P.age > 0.8){
+      blob(ctx, cx - rx*0.55, cy + 6, 6, 'rgba(24,12,5,ALPHA)', 0.24);
+      blob(ctx, cx + rx*0.55, cy + 6, 6, 'rgba(24,12,5,ALPHA)', 0.24);
+      ctx.strokeStyle = 'rgba(40,22,10,.30)'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(cx - 6, 78); ctx.quadraticCurveTo(cx, 81, cx + 6, 78); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 7, 84); ctx.quadraticCurveTo(cx, 87, cx + 7, 84); ctx.stroke();
+    }
+  }
+  if (P.bindi){
+    ctx.fillStyle = '#7d241d';
+    ctx.beginPath(); ctx.arc(fx + 0.4, cy - 10.5, 1.35, 0, Math.PI*2); ctx.fill();
+  }
+  if (P.specs){
+    ctx.strokeStyle = 'rgba(42,34,26,.92)'; ctx.lineWidth = 1.0;
+    for (const s of [-1, 1]){
+      ctx.beginPath(); ctx.ellipse(cx + s*eyeDx, eyeY, eyeW*1.45, eyeH*2.1, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(226,236,232,.09)';
+      ctx.beginPath(); ctx.ellipse(cx + s*eyeDx - 0.5, eyeY - 1.0, eyeW*1.25, eyeH*1.8, 0, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(cx - eyeDx + eyeW*1.45, eyeY); ctx.lineTo(cx + eyeDx - eyeW*1.45, eyeY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - eyeDx - eyeW*1.45, eyeY - 0.3); ctx.lineTo(cx - rx*0.96, eyeY - 1.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + eyeDx + eyeW*1.45, eyeY - 0.3); ctx.lineTo(cx + rx*0.96, eyeY - 1.2); ctx.stroke();
+  }
+}
+
+function coverFront(ctx, P, g){
+  const {cx, cy, rx, ry} = g;
+
+  if (P.wear === 'pallu'){
+    // cloth across the crown, gold border just above the brow
+    const band = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - rx*1.20, cy + ry*0.10);
+      ctx.quadraticCurveTo(cx - rx*1.26, cy - ry*1.34, cx, cy - ry*1.34);
+      ctx.quadraticCurveTo(cx + rx*1.26, cy - ry*1.34, cx + rx*1.20, cy + ry*0.10);
+      ctx.quadraticCurveTo(cx + rx*0.92, cy - ry*0.74, cx, cy - ry*0.80);
+      ctx.quadraticCurveTo(cx - rx*0.92, cy - ry*0.74, cx - rx*1.20, cy + ry*0.10);
+      ctx.closePath();
+    };
+    band();
+    ctx.fillStyle = P.cloth; ctx.fill();
+    const sg = ctx.createLinearGradient(cx - rx*1.2, cy - ry, cx + rx*1.2, cy + ry);
+    sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(0.5, 'rgba(255,255,255,.05)'); sg.addColorStop(1, 'rgba(0,0,0,.34)');
+    ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = P.cloth2; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx*1.14, cy + ry*0.06);
+    ctx.quadraticCurveTo(cx - rx*0.90, cy - ry*0.74, cx, cy - ry*0.80);
+    ctx.quadraticCurveTo(cx + rx*0.90, cy - ry*0.74, cx + rx*1.14, cy + ry*0.06);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1;
+    for (let i = -2; i <= 2; i++){
+      ctx.beginPath();
+      ctx.moveTo(cx + i*rx*0.44, cy - ry*1.28);
+      ctx.quadraticCurveTo(cx + i*rx*0.56, cy - ry*1.02, cx + i*rx*0.66, cy - ry*0.84);
+      ctx.stroke();
+    }
+    // soft shadow where the cloth meets the forehead
+    blob(ctx, cx, cy - ry*0.82, 13, 'rgba(20,10,4,ALPHA)', 0.28);
+    // hair at the temples
+    ctx.fillStyle = P.hair;
+    ctx.beginPath(); ctx.ellipse(cx - rx*0.86, cy - ry*0.44, 2.4, 3.6, 0.45, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + rx*0.86, cy - ry*0.44, 2.4, 3.6, -0.45, 0, Math.PI*2); ctx.fill();
+  } else if (P.wear === 'topi'){
+    ctx.fillStyle = '#e4deca';
+    ctx.beginPath();
+    ctx.moveTo(cx - rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx - rx*0.96, cy - ry*1.20, cx, cy - ry*1.16);
+    ctx.quadraticCurveTo(cx + rx*0.96, cy - ry*1.20, cx + rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx, cy - ry*0.48, cx - rx*1.02, cy - ry*0.34);
+    ctx.fill();
+    const tg = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy);
+    tg.addColorStop(0, 'rgba(0,0,0,.34)'); tg.addColorStop(0.55, 'rgba(255,255,255,.10)'); tg.addColorStop(1, 'rgba(0,0,0,.26)');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx - rx*0.96, cy - ry*1.20, cx, cy - ry*1.16);
+    ctx.quadraticCurveTo(cx + rx*0.96, cy - ry*1.20, cx + rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx, cy - ry*0.48, cx - rx*1.02, cy - ry*0.34);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(96,84,62,.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - rx*0.58, cy - ry*1.04); ctx.quadraticCurveTo(cx, cy - ry*0.94, cx + rx*0.58, cy - ry*1.04); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.30)';
+    ctx.beginPath();
+    ctx.moveTo(cx - rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx, cy - ry*0.48, cx + rx*1.02, cy - ry*0.34);
+    ctx.quadraticCurveTo(cx, cy - ry*0.40, cx - rx*1.02, cy - ry*0.34);
+    ctx.fill();
+  } else {
+    // hair
+    const hair = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - rx*1.02, cy - ry*0.16);
+      ctx.quadraticCurveTo(cx - rx*1.10, cy - ry*1.22, cx, cy - ry*1.14);
+      ctx.quadraticCurveTo(cx + rx*1.10, cy - ry*1.22, cx + rx*1.02, cy - ry*0.16);
+      ctx.quadraticCurveTo(cx + rx*0.90, cy - ry*0.56, cx + rx*0.55, cy - ry*0.66);
+      ctx.quadraticCurveTo(cx, cy - ry*0.72, cx - rx*0.55, cy - ry*0.66);
+      ctx.quadraticCurveTo(cx - rx*0.90, cy - ry*0.56, cx - rx*1.02, cy - ry*0.16);
+      ctx.closePath();
+    };
+    hair();
+    const hgr = ctx.createLinearGradient(cx - rx, cy - ry*1.2, cx + rx, cy - ry*0.4);
+    hgr.addColorStop(0, 'rgba(0,0,0,.55)'); hgr.addColorStop(0.55, 'rgba(255,255,255,.06)'); hgr.addColorStop(1, 'rgba(0,0,0,.35)');
+    ctx.fillStyle = P.hair; ctx.fill();
+    ctx.fillStyle = hgr; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 0.8;
+    for (let i = 0; i < 7; i++){
+      const t = i/6;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx*0.9 + rx*1.8*t, cy - ry*0.70);
+      ctx.quadraticCurveTo(cx - rx*0.55 + rx*1.1*t, cy - ry*1.0, cx - rx*0.42 + rx*0.84*t, cy - ry*1.12);
+      ctx.stroke();
+    }
+    // hairline shadow on the forehead
+    blob(ctx, cx, cy - ry*0.66, 11, 'rgba(20,10,4,ALPHA)', 0.22);
+    if (P.age > 0.55){
+      ctx.fillStyle = 'rgba(226,222,212,.26)';
+      ctx.beginPath(); ctx.ellipse(cx - rx*0.52, cy - ry*0.84, 4.0, 1.9, 0.35, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + rx*0.52, cy - ry*0.84, 3.6, 1.7, -0.35, 0, Math.PI*2); ctx.fill();
+    }
+    // sideburns
+    ctx.fillStyle = P.hair;
+    ctx.beginPath(); ctx.ellipse(cx - rx*0.95, cy - ry*0.10, 1.9, 4.4, 0.1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + rx*0.95, cy - ry*0.10, 1.9, 4.4, -0.1, 0, Math.PI*2); ctx.fill();
+  }
+
+  if (P.wear === 'gamchha'){
+    const gsh = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, 87); ctx.quadraticCurveTo(cx, 79, cx + 16, 87);
+      ctx.lineTo(cx + 18, 96); ctx.quadraticCurveTo(cx, 88, cx - 18, 96);
+      ctx.closePath();
+    };
+    gsh(); ctx.fillStyle = P.cloth2; ctx.fill();
+    const gg = ctx.createLinearGradient(cx - 18, 80, cx + 18, 98);
+    gg.addColorStop(0, 'rgba(0,0,0,.42)'); gg.addColorStop(0.5, 'rgba(255,255,255,.10)'); gg.addColorStop(1, 'rgba(0,0,0,.34)');
+    gsh(); ctx.fillStyle = gg; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 0.8;
+    for (let i = -2; i <= 2; i++){
+      ctx.beginPath(); ctx.moveTo(cx + i*7.2, 86.5); ctx.lineTo(cx + i*7.9, 95.5); ctx.stroke();
+    }
+  }
+
+  // rim light down the lit contour
+  ctx.save();
+  headPath(ctx, cx, cy, rx, ry, P.jaw); ctx.clip();
+  const rg = ctx.createLinearGradient(cx + rx*0.62, 0, cx + rx*1.02, 0);
+  rg.addColorStop(0, 'rgba(255,226,180,0)'); rg.addColorStop(1, 'rgba(255,230,186,.55)');
+  ctx.fillStyle = rg; ctx.fillRect(cx + rx*0.6, cy - ry, rx*0.45, ry*2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,226,180,.20)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(cx + rx*0.55, 84); ctx.quadraticCurveTo(cx + rx*0.95, 96, cx + rx*1.15, 122); ctx.stroke();
+}
+
+function drawBust(ctx, P, mood, ox, oy, sw, sh){
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, oy, sw, sh); ctx.clip();
+  ctx.translate(ox, oy);
+  ctx.scale(sw/100, sh/120);
+  const g = portraitHead(ctx, P, mood);
+  faceFeatures(ctx, P, g, mood);
+  coverFront(ctx, P, g);
+  ctx.restore();
+}
+
+function renderPortrait(keys, mood){
+  const cvs = document.getElementById('face');
+  if (!cvs) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cvs.clientWidth || 74, hh = cvs.clientHeight || 90;
+  cvs.width = Math.round(w*dpr); cvs.height = Math.round(hh*dpr);
+  const ctx = cvs.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, hh);
+  const list = Array.isArray(keys) ? keys.slice(0, 2) : [keys];
+  if (list.length === 1){
+    drawBust(ctx, PEOPLE[list[0]] || PEOPLE.ramlal, mood, 0, 0, w, hh);
+  } else {
+    drawBust(ctx, PEOPLE[list[0]] || PEOPLE.ramlal, mood, -w*0.02, 0, w*0.60, hh);
+    drawBust(ctx, PEOPLE[list[1]] || PEOPLE.ramlal, mood, w*0.42, hh*0.10, w*0.60, hh*0.90);
+    ctx.fillStyle = 'rgba(14,12,10,.55)'; ctx.fillRect(w*0.45, 0, w*0.06, hh);
+  }
+  grain(ctx, w, hh, 140);
+}
+</script>
+</body>
+</html>
