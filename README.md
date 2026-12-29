@@ -1,33 +1,57 @@
 # मुखिया जी · Mukhiya Ji
 
-A small browser game about being the village headman of **Bhimpura No. 1, Barwan Ratti Patti, Ballia, Uttar Pradesh**.
+A browser game about being the village headman of **Bhimpura No. 1, Barwan Ratti Patti, Ballia, Uttar Pradesh**.
 
-**Play:** https://alex0775edu.github.io/mukhiya-ji/
+- **Play (2D, the current build):** https://alex0775edu.github.io/mukhiya-ji/
+- **3D build (in progress, phase 1):** https://alex0775edu.github.io/mukhiya-ji/v3d/
 
 ## What it is
 
-The village comes to your chabutara with demands: a road full of potholes, a dried handpump, loose electric wires, a school roof that leaks, a canal that was never built — and disputes between people who expect you to decide. You start with ₹6,000 and 2½ minutes. Every job costs money, ignoring one costs izzat, and the village grumbles in Bhojpuri when you fail it.
+The village comes to your chabutara with demands: a road full of potholes, a dried handpump, loose electric wires, a school roof that leaks, a canal that was never dug — and disputes between people who expect you to decide. You start with ₹6,000 and 2½ minutes. Every job costs money, ignoring one costs izzat, and the village grumbles in Bhojpuri when you fail it.
 
-One round is about 2–3 minutes. The map fills in as you build (the road gets paved, wires appear, the pond gets a stone ghat), and the round ends with your izzat, the work you finished, and the work you ducked.
+## The cast
+
+Every demand now comes from a named person, with a painted portrait, a voice and a relationship score with the mukhiya.
+
+| | |
+|---|---|
+| **मुखिया जी** | you — the player |
+| **सचिव बाबू** | the new clerk; files, registers, and paperwork that decides whether money is released |
+| **प्रधान जी** | wants the credit for every scheme; withhold it and he stops cooperating |
+| **जंगली बाबू** | the local fixer holding the contracts; pay him, bypass him, or stall |
+| **चपरासी** | carries the orders and every rumour |
+| **मास्टर साहेब** | the school |
+| **भोला (लाइनमैन)** | electricity |
+| **सुनीता देवी, फुलवा देवी, रामलाल यादव, रामदीन, बाबूजी, लइका, बूढ़ी माई** | the village itself |
+
+Helping someone raises their standing with you; refusing them or siding against them drops it. Once a character falls below 25 their own work carries a 30% surcharge — they stall it. At the end of a round the screen names who stood with you and who turned.
 
 ## Controls
 
 - Tap or click an answer button. Keyboard `1`, `2`, `3` also work.
 - **चंदा मांगीं** raises ₹1,500 from the village at the cost of 5 izzat — three times a round.
-- The speaker button in the header mutes or unmutes the Bhojpuri voice. Every spoken line is also printed on screen, so the game is fully playable with the voice off or unavailable.
+- The speaker button mutes the Bhojpuri voice. Every spoken line is also printed on screen.
 
-## How you win or lose
+## 3D build (`/v3d/`)
 
-Keep izzat above zero until the clock runs out. Finished work raises izzat; ignoring a demand, or letting its timer run out, drops it. At zero the village revolts and the round ends.
+Phase 1: a walkable village in three.js — houses with roofs and shadows, the chaupal, handpump, poles and wires, fields, the pond, and the mukhiya in third person.
+
+- **Controls:** `W A S D` or arrow keys to walk, `Shift` to hurry, drag the mouse to swing the camera. On a phone, the on-screen joystick walks and a drag turns the camera.
+- Not yet in 3D: the demand loop, the cast, the izzat system. Those live in the 2D build for now.
 
 ## Stack
 
-One static `index.html`. No build step, no framework, no libraries, no network calls, no images, no fonts, no cookies. The village plan, houses, fields, pond, poles and the demand marker are drawn with the canvas 2D API; the voice uses the browser's own speech synthesis (Hindi voice as the base for Bhojpuri). Best izzat and the mute setting are kept in `localStorage`.
+- 2D build: one static `index.html`. No build step, no framework, no network calls, no images. The map, houses and the character portraits are drawn with the canvas 2D API; the voice uses the browser's own speech synthesis (Hindi voice as the base for Bhojpuri).
+- 3D build: `v3d/index.html` plus [three.js](https://threejs.org) r160, vendored in `v3d/vendor/three.module.min.js` (MIT licence, © three.js authors). No CDN, no paid services.
 
 ## About the map
 
 The plan is hand-drawn in code. The village is at 26.0334°N, 83.7711°E (Belthara Road tehsil, Ballia, PIN 221716). The surrounding village names and their approximate directions come from OpenStreetMap (Nominatim and Overpass, checked 29 December 2026); the positions on the plan are an approximation, not survey data. The optional **OSM नक्शा** button opens a live OpenStreetMap view; the game plays fine if it never loads.
 
+## References and originality
+
+The look and pacing were studied from popular Indian delivery/driving browser games (Delivery Kalesh: Delhi NCR, Driving GTA: Kanpur) for feel only — camera framing, warm lighting, the humour of a run. **No assets, textures, names, code or layout were taken from them.** Everything here — map, houses, characters, portraits, Bhojpuri lines — is original and drawn or written in this repository. Map data © OpenStreetMap contributors (ODbL).
+
 ## Credit
 
-Code, map drawing and Bhojpuri lines: Aditya Kumar. Map data © OpenStreetMap contributors (ODbL).
+Code, art and Bhojpuri lines: Aditya Kumar.
