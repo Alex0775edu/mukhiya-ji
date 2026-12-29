@@ -1090,7 +1090,7 @@ const CAST = {
 };
 
 const DEMANDS = [
-  { t:'sadak', place:'sadak', tag:'सड़क', who:'रामलाल यादव', p:'ramlal', c:'ramlal', cost:1800,
+  { day:1, t:'sadak', place:'sadak', tag:'सड़क', who:'रामलाल यादव', p:'ramlal', c:'ramlal', cost:1800,
     line:'मुखिया जी, सड़क पर बड़का गड्ढा बा। बरखा में कीचड़ हो जाला, लइका स्कूल नइखे जा पावत।',
     ro:'Mukhiya ji, sadak par bada gaddha ba. Barkha me kichad ho jala, laika school naikhe ja paawat.',
     o:[ {t:'आजे गड्ढा भरवा दीं', c:1800, i:9, res:'गड्ढा भर गइल। लइका स्कूल जाए लागलन, गाँव खुश बा।'},
@@ -1122,14 +1122,14 @@ const DEMANDS = [
         {t:'किसान के चुप करा दीं', c:0, i:-9, res:'किसान बोलल — “मुखिया जी के आँखि नइखे!”'},
         {t:'गाय ज़ब्त कर लीं', c:0, i:-7, res:'गाय के मालिक रोवत चल गइल, गाँव में बेचैनी।'} ] },
 
-  { t:'jhagda', place:'chaupal', tag:'दहेज', who:'लइकी के माई', p:'fulwa', c:'fulwa', cost:0,
+  { day:4, t:'jhagda', place:'chaupal', tag:'दहेज', who:'लइकी के माई', p:'fulwa', c:'fulwa', cost:0,
     line:'शादी में लइकी वाला पर दहेज के दबाव बा, मुखिया जी। घर के हालत ठीक नइखे।',
     ro:'Shaadi me laiki waala par dahej ke dabaav ba, mukhiya ji. Ghar ke haalat theek naikhe.',
     o:[ {t:'दहेज मना — पंचायत में समझाईं', c:0, i:9, res:'पंचायत बइठल, दहेज के बात बंद भइल। लइकी के माई हल्का भइल।'},
         {t:'जे मांगत बा, दे दीं', c:0, i:-10, res:'कर्ज़ लेके दहेज दिहल गइल। गाँव में चरचा — “मुखिया जी कमजोर बाड़न।”'},
         {t:'हमका का, आपे निपटाईं', c:0, i:-6, res:'बात बढ़ल, लोग कहलन — मुखिया जी मुँह छिपा के बइठल बाड़न।'} ] },
 
-  { t:'school', place:'school', tag:'स्कूल', who:'मास्टर साहेब', p:'master', c:'master', cost:2200,
+  { day:2, t:'school', place:'school', tag:'स्कूल', who:'मास्टर साहेब', p:'master', c:'master', cost:2200,
     line:'स्कूल के छत टपकत बा। बरखा में पढ़ाई बंद हो जाला, मुखिया जी।',
     ro:'School ke chhat tapat ba. Barkha me padhaai band ho jala, mukhiya ji.',
     o:[ {t:'छत ठीक करवा दीं', c:2200, i:9, res:'छत पक्का भइल। लइका फेर पढ़े बइठलन।'},
@@ -1148,13 +1148,13 @@ const DEMANDS = [
         {t:'सिरिफ पत्थर रखवा दीं', c:700, i:4, res:'पत्थर रखल गइल। काम चलाऊ भइल, पूरा ना।'},
         {t:'टाल दीं', c:0, i:-10, res:'एगो लइकी फिसल पड़ल। गाँव में गुस्सा।'} ] },
 
-  { t:'chaupal', place:'chaupal', tag:'चौपाल', who:'पंच लोग', p:['master','babuji'], c:'master', cost:1400,
+  { day:7, t:'chaupal', place:'chaupal', tag:'चौपाल', who:'पंच लोग', p:['master','babuji'], c:'master', cost:1400,
     line:'चौपाल के छप्पर उड़ गइल बा। बइठे के जगह नइखे बचल, मुखिया जी।',
     ro:'Chaupal ke chhappar ud gail ba. Baithe ke jagah naikhe bachal, mukhiya ji.',
     o:[ {t:'नया छप्पर डलवा दीं', c:1400, i:8, res:'छप्पर बन गइल। पंच फेर चौपाल पर बइठलन।'},
         {t:'पेड़ के नीचे बइठीं', c:0, i:-7, res:'पंच लोग बोललन — “मुखिया जी के चौपाल भी नइखे।”'} ] },
 
-  { t:'khet', place:'khet', tag:'नहर', who:'किसान संघ', p:'ramdin', c:'ramdin', cost:2000,
+  { day:3, t:'khet', place:'khet', tag:'नहर', who:'किसान संघ', p:'ramdin', c:'ramdin', cost:2000,
     line:'नहर नइखे, मुखिया जी। फसल सूखत बा, धान के खेत पीयर पड़ल बाड़न।',
     ro:'Nahar naikhe, mukhiya ji. Fasal sookhat ba, dhaan ke khet peeyar padal baaran.',
     o:[ {t:'नहर के काम शुरू करा दीं', c:2000, i:10, res:'पानी खेत तक पहुँचल। किसानन के चेहरा खिलल।'},
@@ -1200,14 +1200,14 @@ const DEMANDS = [
         {t:'उनका बाईपास करीं, सीधे काम कराईं', c:2400, i:9, rel:{jangli:-16}, res:'काम भइल, बाकिर जंगली बाबू दाँत खिसका के बोललन — “देखी, आगे का होला।”'},
         {t:'आज टाल दीं', c:0, i:-10, rel:{jangli:-6}, res:'ठेका अटकल। गाँव बोलल — “मुखिया जी जंगली से डेरात बाड़न।”'} ] },
 
-  { t:'school', place:'school', tag:'श्रेय', who:'प्रधान जी', p:'pradhan', c:'pradhan', cost:1800,
+  { day:5, t:'school', place:'school', tag:'श्रेय', who:'प्रधान जी', p:'pradhan', c:'pradhan', cost:1800,
     line:'स्कूल के नया कमरा मंजूर भइल बा। श्रेय प्रधान के मिली — ई त हमरे पंचायत के काम बा।',
     ro:'School ke naya kamra manzoor bhail ba. Shrey pradhan ke mili — ee ta hamre panchayat ke kaam ba.',
     o:[ {t:'श्रेय प्रधान जी के दीं, काम करा दीं', c:1800, i:4, rel:{pradhan:16}, res:'प्रधान जी खुश। फीता काटल गइल, कमरा बनल।'},
         {t:'काम आप कराईं, श्रेय ना दीं', c:1800, i:9, rel:{pradhan:-14}, res:'कमरा बनल, बाकिर प्रधान जी मुँह फेर लिहलन।'},
         {t:'अभी टाल दीं', c:0, i:-9, rel:{pradhan:-8}, res:'कमरा अटकल। प्रधान जी बोललन — “मुखिया जी के का जल्दी बा?”'} ] },
 
-  { t:'paani', place:'paani', tag:'कागज', who:'सचिव बाबू', p:'sachiv', c:'sachiv', cost:400,
+  { day:6, t:'paani', place:'paani', tag:'कागज', who:'सचिव बाबू', p:'sachiv', c:'sachiv', cost:400,
     line:'मुखिया जी, हैंडपंप के मरम्मत के कागज अभी तक नइखे भरल। बिना रजिस्टर, पइसा ना निकलल जाई।',
     ro:'Mukhiya ji, handpump ke marammat ke kagaj abhi tak naikhe bharal. Bina register, paisa na nikal jaai.',
     o:[ {t:'कागज पूरा करवा दीं', c:400, i:8, rel:{sachiv:14}, res:'सचिव बाबू ने फाइल भरल। मरम्मत के पइसा मंजूर।'},
@@ -1319,11 +1319,18 @@ function makeVillager(key){
 }
 
 /* ---- game state ---- */
-const ROUND_SECONDS = 150;
+const DAY_SECONDS = 150;
+const DAYS = 7, PER_DAY = 4, DECAY = 3, DAY_INCOME = 2500;
+const WORKS = {
+  well:   { cost: 2000, gain: 4, label: 'कुआँ' },
+  school: { cost: 1400, gain: 3, label: 'स्कूल के छप्पर' },
+  lane:   { cost: 1200, gain: 2, label: 'पक्का रस्ता' }
+};
 const G = {
-  mode: 'idle', izzat: 70, money: 6000, timeLeft: ROUND_SECONDS, rel: {},
+  mode: 'idle', izzat: 70, money: 6000, timeLeft: DAY_SECONDS, rel: {},
   order: [], at: 0, current: null, villager: null, phase: 'idle', timer: 0,
-  lastResult: '', peak: 70
+  lastResult: '', peak: 70,
+  day: 1, works: {}, used: {}, doneToday: 0, allies: 0, onceUsed: 0, dayMoves: []
 };
 const castGroup = new THREE.Group();
 scene.add(castGroup);
@@ -1353,6 +1360,8 @@ ui.innerHTML = `
   <div class="pill"><span>इज़्ज़त</span><b id="hudIzzat">70</b></div>
   <div class="pill"><span>पइसा</span><b id="hudMoney">₹6,000</b></div>
   <div class="pill"><span>समय</span><b id="hudTime">2:30</b></div>
+  <div class="pill"><span>दिन</span><b id="hudDay">1/7</b></div>
+  <div class="pill"><span>साथी</span><b id="hudAllies">0</b></div>
 </div>
 <div id="card" hidden>
   <div class="who"><b id="cardWho"></b><i id="cardRole"></i></div>
@@ -1424,7 +1433,8 @@ const elHudIzzat = document.getElementById('hudIzzat'), elHudMoney = document.ge
       elHudTime = document.getElementById('hudTime'), elCard = document.getElementById('card'),
       elCardWho = document.getElementById('cardWho'), elCardRole = document.getElementById('cardRole'),
       elCardLine = document.getElementById('cardLine'), elCardOpts = document.getElementById('cardOpts'),
-      elToast = document.getElementById('toast'), elEnd = document.getElementById('endScreen');
+      elToast = document.getElementById('toast'), elEnd = document.getElementById('endScreen'),
+      elHudDay = document.getElementById('hudDay'), elHudAllies = document.getElementById('hudAllies');
 
 function money(n){ return '₹' + n.toLocaleString('en-IN'); }
 function syncHud(){
@@ -1432,6 +1442,8 @@ function syncHud(){
   elHudMoney.textContent = money(G.money);
   const t = Math.max(0, Math.ceil(G.timeLeft));
   elHudTime.textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  if (elHudDay) elHudDay.textContent = G.day + '/' + DAYS;
+  if (elHudAllies) elHudAllies.textContent = String(allies().length);
 }
 
 /* ---- voice: the same Bhojpuri lines, spoken by whoever is talking ---- */
@@ -1470,16 +1482,39 @@ function blip(freq, dur){
 /* ---- the round ---- */
 function shuffled(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
-function startRound(){
-  (window.__gameLog = window.__gameLog || []).push({ev:'start'});
-  G.mode = 'play'; G.izzat = 70; G.money = 6000; G.timeLeft = ROUND_SECONDS; G.peak = 70;
+function allies(){ return Object.keys(CAST).filter(k => (G.rel[k] || 45) >= 60); }
+
+function startCampaign(){
+  (window.__gameLog = window.__gameLog || []).push({ev:'campaign'});
+  G.mode = 'play'; G.izzat = 70; G.money = 6000; G.peak = 70;
   G.rel = {}; for (const k in CAST) G.rel[k] = 45;
-  G.order = shuffled(DEMANDS).slice(0, 9); G.at = 0; G.phase = 'idle'; G.timer = 0.6;
+  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1;
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
-  castGroup.clear();
-  G.villager = null;
+  castGroup.clear(); G.villager = null;
+  startDay(1);
+}
+
+// a day is four demands: the day's story beat first, then three from the pool
+function startDay(n){
+  G.mode = 'play';
+  G.day = n;
+  G.timeLeft = DAY_SECONDS;
+  if (n > 1) G.money += DAY_INCOME;          // the village pays its lagaan overnight
+  G.doneToday = 0; G.dayMoves = [];
+  const story = DEMANDS.filter(d => d.day === n && !G.used[d.t]);
+  const pool = shuffled(DEMANDS.filter(d => !d.day && !G.used[d.t]));
+  const order = [];
+  if (story.length) order.push(story[0]);
+  for (const d of pool){ if (order.length >= PER_DAY) break; order.push(d); }
+  for (const d of story){ if (order.length >= PER_DAY) break; if (!order.includes(d)) order.push(d); }
+  G.order = order.slice(0, PER_DAY);
+  G.at = 0; G.phase = 'idle'; G.timer = 0.6;
+  elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
+  castGroup.clear(); G.villager = null;
   syncHud();
 }
+
+function startRound(){ startCampaign(); }
 
 function spawnVillager(key, at){
   const v = makeVillager(key);
@@ -1516,6 +1551,10 @@ function showCard(){
   elCardRole.textContent = (CAST[Array.isArray(d.p) ? d.p[0] : d.p] || {}).role || '';
   elCardLine.textContent = d.line;
   elCardOpts.innerHTML = '';
+  // the irreversible choice of the card: the strongest option, marked for the player
+  let onceIdx = -1, bestGain = 0;
+  d.o.forEach((o, i) => { if (o.i > bestGain){ bestGain = o.i; onceIdx = i; } });
+  if (onceIdx >= 0 && bestGain >= 4) d.o[onceIdx].once = true; else onceIdx = -1;
   d.o.forEach((o, i) => {
     const relKey = d.c;
     const surcharge = (G.rel[relKey] || 45) <= 25 && o.c > 0 ? 1.3 : 1;
@@ -1527,6 +1566,7 @@ function showCard(){
     b.innerHTML = o.t + (o.c > 0 || cost > 0
       ? '<span class="cost">' + money(cost) + (poor ? ' · पइसा कम' : (surcharge > 1 ? ' · रुकावट' : '')) + '</span>' : '');
     b.onclick = () => { if (poor) refuse(cost); else choose(i); };
+    if (i === onceIdx) b.innerHTML += '<span class="cost" style="color:#e0a86a">एक बार · पलट ना सके</span>';
     elCardOpts.appendChild(b);
   });
   const allPoor = d.o.every(o => {
@@ -1569,10 +1609,30 @@ function choose(i){
   const cost = Math.round(o.c * surcharge);
   if (cost > G.money) return;
   G.money -= cost;
-  G.izzat = Math.max(0, Math.min(100, G.izzat + o.i));
+  // the gain from a choice is capped at +4: the big jumps have to come from works, not words
+  const gain = Math.max(-6, Math.min(4, o.i));
+  G.izzat = Math.max(0, Math.min(100, G.izzat + gain));
   G.peak = Math.max(G.peak, G.izzat);
   if (o.rel) for (const k in o.rel) G.rel[k] = Math.max(0, Math.min(100, (G.rel[k] || 45) + o.rel[k]));
-  if (d.c) G.rel[d.c] = Math.max(0, Math.min(100, (G.rel[d.c] || 45) + (o.i > 0 ? 4 : -6)));
+  if (d.c){
+    const dRel = o.i > 0 ? 4 : -6;
+    G.rel[d.c] = Math.max(0, Math.min(100, (G.rel[d.c] || 45) + dRel));
+    G.dayMoves.push([d.c, dRel]);
+  }
+  // the marked "एक बार" choice: two villagers move for good
+  if (o.once){
+    G.onceUsed++;
+    const others = Object.keys(CAST).filter(k => k !== d.c);
+    const foe = others[Math.floor(Math.random() * others.length)];
+    if (d.c) G.rel[d.c] = Math.min(100, (G.rel[d.c] || 45) + 12);
+    G.rel[foe] = Math.max(0, (G.rel[foe] || 45) - 18);
+    G.dayMoves.push([d.c || foe, 12], [foe, -18]);
+  }
+  // money spent on a public work leaves something standing
+  if (cost >= 1000 && /कुआँ|नहर|स्कूल|रस्ता|सड़क|चबूतरा|पक्का/.test(o.t)){
+    const k = /कुआँ/.test(o.t) ? 'well' : (/स्कूल/.test(o.t) ? 'school' : 'lane');
+    if (!G.works[k]){ G.works[k] = true; }
+  }
   syncHud();
   elCard.hidden = true;
   document.body.classList.remove('card-open');
@@ -1583,7 +1643,7 @@ function choose(i){
   G.phase = 'leave';
   G.timer = 2.2;
   if (G.faceLight) G.faceLight.visible = false;
-  if (G.izzat <= 0){ endRound('revolt'); }
+  if (G.izzat <= 0){ endDay(); }
 }
 
 function refuse(cost){
@@ -1609,38 +1669,83 @@ function deferDemand(){
   G.phase = 'leave';
   G.timer = 2.2;
   if (G.faceLight) G.faceLight.visible = false;
-  if (G.izzat <= 0){ endRound('revolt'); }
+  if (G.izzat <= 0){ endDay(); }
 }
 
-function endRound(reason){
-  (window.__gameLog = window.__gameLog || []).push({ev:'end', reason, time: G.timeLeft, at: G.at, n: G.order.length});
-  G.mode = 'end';
+function endDay(){
+  const before = G.izzat;
+  const worksGain = Object.keys(G.works).reduce((a, k) => a + (WORKS[k] ? WORKS[k].gain : 0), 0);
+  G.izzat = Math.max(0, Math.min(100, G.izzat + worksGain - DECAY));
+  syncHud();
+  (window.__gameLog = window.__gameLog || []).push({ev:'dayend', day: G.day, izzat: G.izzat, money: G.money, works: worksGain});
+  const moves = G.dayMoves.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+  const gossip = moves.length
+    ? moves.map(m => CAST[m[0]] ? CAST[m[0]].name + ' ' + (m[1] > 0 ? '+' : '') + m[1] : '').filter(Boolean).join(' · ')
+    : 'गाँव में सब चुपचाप बा।';
+  G.mode = 'dayend';
   elCard.hidden = true; elToast.hidden = true;
   document.body.classList.remove('card-open');
   if (G.faceLight) G.faceLight.visible = false;
-  const ranked = Object.keys(CAST).map(k => [k, G.rel[k] || 45]).sort((a, b) => b[1] - a[1]);
-  const allies = ranked.filter(r => r[1] >= 53).slice(0, 4);
-  const foes = ranked.filter(r => r[1] <= 37).slice(-4).reverse();
-  const title = reason === 'revolt' ? 'गाँव बगावत पर बा' : (G.izzat >= 65 ? 'मुखिया जी, ई बढ़िया रहल' : 'दिन कट गइल');
-  document.getElementById('endTitle').textContent = title;
-  document.getElementById('endLine').textContent = reason === 'revolt'
-    ? 'इज़्ज़त खतम। गाँव ने मुँह फेर लिहल।'
-    : 'इज़्ज़त ' + Math.round(G.izzat) + ' · पइसा ' + money(G.money);
-  document.getElementById('endStats').innerHTML = 'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; बचल पइसा <b>' + money(G.money) + '</b>';
+  document.getElementById('endTitle').textContent = 'दिन ' + G.day + ' पूरा';
+  document.getElementById('endLine').textContent = gossip;
+  document.getElementById('endStats').innerHTML =
+    'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; पइसा <b>' + money(G.money) + '</b>' +
+    ' &nbsp;·&nbsp; साथी <b>' + allies().length + '</b>' +
+    (worksGain ? '<br><span style="font-size:11.5px;color:#b9ac93">काम से +' + worksGain + ' · गाँव के उम्मीद −' + DECAY + '</span>' : '<br><span style="font-size:11.5px;color:#b9ac93">गाँव के उम्मीद −' + DECAY + '</span>');
   document.getElementById('endPeople').innerHTML =
-    '<div>साथी: ' + (allies.length ? allies.map(a => CAST[a[0]].name + ' ' + a[1]).join(', ') : 'कोई नइखे') + '</div>' +
-    '<div>खिलाफ: ' + (foes.length ? foes.map(a => CAST[a[0]].name + ' ' + a[1]).join(', ') : 'कोई नइखे') + '</div>';
+    '<div>दिन ' + G.day + ' / ' + DAYS + ' · ' + G.doneToday + ' फैसला</div>' +
+    '<div>' + (Object.keys(G.works).length ? 'बनल काम: ' + Object.keys(G.works).map(k => WORKS[k].label).join(', ') : 'कोई काम नइखे बनल') + '</div>';
+  const btn = document.getElementById('again');
+  btn.textContent = G.day >= DAYS ? 'चुनाव देखीं' : 'अगिला दिन';
   elEnd.hidden = false;
-  speak(G.izzat >= 65 ? 'बढ़िया मुखिया जी, गाँव खुश बा।' : 'गाँव नाराज़ बा, मुखिया जी।', 'maai');
+  if (G.izzat < 25){ return finish(false, 'गाँव के भरोसा टूट गइल'); }
+  if (G.day >= DAYS){ return; }
 }
-document.getElementById('again').onclick = () => { startRound(); populateQueue(); };
+
+function finish(won, why){
+  G.mode = 'end';
+  elCard.hidden = true; elToast.hidden = true;
+  const ranked = Object.keys(CAST).map(k => [k, G.rel[k] || 45]).sort((a, b) => b[1] - a[1]);
+  const al = ranked.filter(r => r[1] >= 60).slice(0, 6);
+  const foes = ranked.filter(r => r[1] <= 37).slice(-4).reverse();
+  document.getElementById('endTitle').textContent = won ? 'मुखिया जी, गाँव तोहर बा' : 'चुनाव में हार';
+  document.getElementById('endLine').textContent = won
+    ? 'सात दिन, इज़्ज़त ' + Math.round(G.izzat) + ', ' + al.length + ' साथी। गाँव ने तोहरा चुन लिहल।'
+    : why + ' · इज़्ज़त ' + Math.round(G.izzat) + ' · साथी ' + al.length;
+  document.getElementById('endStats').innerHTML =
+    'इज़्ज़त <b>' + Math.round(G.izzat) + '</b> / 100 &nbsp;·&nbsp; पइसा <b>' + money(G.money) + '</b>';
+  document.getElementById('endPeople').innerHTML =
+    '<div>साथी: ' + (al.length ? al.map(a => CAST[a[0]].name).join(', ') : 'कोई नइखे') + '</div>' +
+    '<div>खिलाफ: ' + (foes.length ? foes.map(a => CAST[a[0]].name).join(', ') : 'कोई नइखे') + '</div>' +
+    '<div>' + (Object.keys(G.works).length ? 'बनल काम: ' + Object.keys(G.works).map(k => WORKS[k].label).join(', ') : 'कोई काम नइखे बनल') + '</div>';
+  document.getElementById('again').textContent = 'फेर खेलीं';
+  elEnd.hidden = false;
+  speak(won ? 'गाँव खुश बा, मुखिया जी।' : 'गाँव ने मुँह फेर लिहल।', 'maai');
+}
+
+function chunav(){
+  const al = allies().length;
+  if (G.izzat >= 100) return finish(true, '');
+  if (G.izzat >= 90 && al >= 6) return finish(true, '');
+  if (al < 3) return finish(false, 'तीन से कम साथी रहल');
+  return finish(false, 'इज़्ज़त 100 ना भइल');
+}
+
+function endRound(reason){ endDay(); }
+document.getElementById('again').onclick = () => {
+  if (G.mode === 'dayend'){
+    if (G.day >= DAYS){ chunav(); return; }
+    startDay(G.day + 1); populateQueue(); return;
+  }
+  startCampaign(); populateQueue();
+};
 
 /* ---- per-frame ---- */
 function updateGame(dt, t){
   if (G.mode !== 'play') return;
   G.timeLeft -= dt;
   syncHud();
-  if (G.timeLeft <= 0){ endRound('time'); return; }
+  if (G.timeLeft <= 0){ endDay(); return; }
   const v = G.villager;
   if (!v) return;
   if (G.phase === 'approach'){
@@ -1676,8 +1781,8 @@ function updateGame(dt, t){
     if (G.timer <= 0){
       elToast.hidden = true;
       castGroup.remove(v); G.villager = null;
-      G.at++;
-      if (G.at >= G.order.length){ endRound('time'); return; }
+      G.at++; G.doneToday++;
+      if (G.at >= G.order.length){ endDay(); return; }
       populateQueue();
     }
   }
