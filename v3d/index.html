@@ -436,7 +436,7 @@ function makeTree(x, z, s){
 
 /* the chaupal: a raised platform, four posts, a thatch shade, the neem behind it */
 function makeChaupal(x, z){
-  solidBox(x, z, 4.6, 3.3);
+  // walkable: the platform is a step up, not a wall (see groundAt)
   for (const px of [-3.8, 3.8]) for (const pz of [-2.5, 2.5]) solidCircle(x + px, z + pz, 0.22);
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -837,7 +837,7 @@ scene.add(village);
 
 // a raised mud platform under a tree, where the men sit and the day is argued out
 function makeChabutara(x, z, w, d){
-  solidBox(x, z, w / 2, d / 2);
+  // walkable: a 0.42 m step up, handled by groundAt
   const g = new THREE.Group(); g.position.set(x, 0, z);
   g.add(box(w, 0.42, d, M.mud, 0, 0.21, 0));
   g.add(box(w + 0.14, 0.1, d + 0.14, M.mud, 0, 0.45, 0));
@@ -892,6 +892,20 @@ village.add(makeHut(12.8, 4.2, 2.0, -0.4));
 village.add(makeHut(-13.0, -20.0, 2.3, 0.15));
 village.add(makeHut(-30, 24, 2.4, 0.4));
 village.add(makeHut(28, -30, 2.2, -0.3));
+
+// the edge of the village: a low earthen bund (medh) at the painted edge, so the stop is visible
+function makeBoundary(){
+  const g = new THREE.Group();
+  const R = 58, T = 0.42, HGT = 0.34;
+  for (const s of [-1, 1]){
+    g.add(box(2 * R + 1.2, HGT, T, M.mud, 0, HGT / 2, s * R));
+    g.add(box(T, HGT, 2 * R + 1.2, M.mud, s * R, HGT / 2, 0));
+    solidBox(0, s * R, R + 0.6, T / 2);
+    solidBox(s * R, 0, T / 2, R + 0.6);
+  }
+  return g;
+}
+village.add(makeBoundary());
 
 // the chaupal closes the top of the lane
 village.add(makeChaupal(0, -20.5));
@@ -1312,6 +1326,18 @@ const castGroup = new THREE.Group();
 scene.add(castGroup);
 
 // where the queue stands, and where the speaker stops to talk
+// how high the walkable ground sits at a point: the two raised platforms, everything else flat
+const PLATFORMS = [
+  { x: 0, z: -20.5, hx: 4.5, hz: 3.2, y: 0.55 },     // chaupal
+  { x: -5.4, z: 18.2, hx: 1.6, hz: 1.1, y: 0.42 }    // chabutara under the neem
+];
+function groundAt(x, z){
+  for (const p of PLATFORMS){
+    if (Math.abs(x - p.x) <= p.hx && Math.abs(z - p.z) <= p.hz) return p.y;
+  }
+  return 0;
+}
+
 const WAIT_SPOTS = [[-3.0, -17.4], [2.9, -17.6], [-1.2, -18.2], [4.0, -18.6], [-4.2, -18.4], [0.8, -18.9]];
 const TALK_SPOT = [0.0, -16.6];
 const APPROACH = [0.0, -11.5];
@@ -1468,11 +1494,14 @@ function populateQueue(){
   const others = Object.keys(CAST).filter(k => k !== who).slice(0, 4);
   others.forEach((k, i) => {
     const s = WAIT_SPOTS[i];
-    const v = spawnVillager(k, [s[0] + (Math.random() - 0.5) * 0.6, s[1] + (Math.random() - 0.5) * 0.6]);
+    const sx = s[0] + (Math.random() - 0.5) * 0.6, sz = s[1] + (Math.random() - 0.5) * 0.6;
+    const v = spawnVillager(k, [sx, sz]);
+    v.position.y = groundAt(sx, sz);
     v.rotation.y = Math.PI + (Math.random() - 0.5) * 0.8;
     v.userData.idle = true;
   });
   G.villager = spawnVillager(who, APPROACH);
+  G.villager.position.y = groundAt(APPROACH[0], APPROACH[1]);
   G.villager.rotation.y = Math.PI;
   G.phase = 'approach';
 }
@@ -1619,6 +1648,7 @@ function updateGame(dt, t){
     else {
       const sp = 2.4 * dt;
       v.position.x += dx / d * sp; v.position.z += dz / d * sp;
+      v.position.y = groundAt(v.position.x, v.position.z);
       v.rotation.y = Math.atan2(dx, dz);
       v.userData.bob += dt * 7;
       const sw = Math.sin(v.userData.bob) * 0.5;
@@ -1843,13 +1873,16 @@ function tick(){
   if (!isFinite(player.x) || !isFinite(player.z) || !isFinite(player.vx) || !isFinite(player.vz)){
     player.x = 0; player.z = 17.5; player.vx = 0; player.vz = 0;   // never leave him nowhere
   }
-  player.x = Math.max(-58, Math.min(58, player.x));
-  player.z = Math.max(-58, Math.min(58, player.z));
+  player.x = Math.max(-57.5, Math.min(57.5, player.x));
+  player.z = Math.max(-57.5, Math.min(57.5, player.z));
   resolveCollisions();
 
   const moving = Math.hypot(player.vx, player.vz) > 0.25;
   if (moving) player.facing = Math.atan2(player.vx, player.vz);
-  mukhiya.position.set(player.x, 0, player.z);
+  const gy = groundAt(player.x, player.z);
+  player.y = (player.y || 0) + (gy - (player.y || 0)) * Math.min(1, dt * 11);
+  if (Math.abs(player.y - gy) < 0.004) player.y = gy;
+  mukhiya.position.set(player.x, player.y, player.z);
   let d = player.facing - mukhiya.rotation.y;
   while (d > Math.PI) d -= Math.PI*2;
   while (d < -Math.PI) d += Math.PI*2;
@@ -1883,8 +1916,9 @@ function tick(){
       Math.sin(cam.pitchCur),
       Math.cos(cam.yaw) * Math.cos(cam.pitchCur)
     ).multiplyScalar(cam.cur);
-    camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y, player.z + off.z), Math.min(1, dt * 7));
-    camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15, player.z - Math.cos(cam.yaw) * 4.2);
+    const py = player.y || 0;
+    camera.position.lerp(new THREE.Vector3(player.x + off.x, 1.5 + off.y + py * 0.85, player.z + off.z), Math.min(1, dt * 7));
+    camera.lookAt(player.x - Math.sin(cam.yaw) * 4.2, 1.15 + py * 0.85, player.z - Math.cos(cam.yaw) * 4.2);
     if (Math.abs(camera.fov - 58) > 0.05){
       camera.fov += (58 - camera.fov) * Math.min(1, dt * 4);
       camera.updateProjectionMatrix();
