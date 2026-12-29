@@ -1121,6 +1121,55 @@ const CAST = {
 };
 
 const DEMANDS = [
+  { t:'pashu', place:'khet', tag:'पशु', who:'किसान रामदीन', p:'ramdin', c:'ramdin', cost:700,
+    line:'गाय बीमार हो गइल बा, मुखिया जी। डॉक्टर बुलाए के पइसा नइखे। दूध बंद हो गइल।',
+    ro:'Gaay bimar ho gail ba, mukhiya ji. Doctor bulaye ke paisa naikhe. Doodh band ho gail.',
+    o:[ {t:'डॉक्टर बुलवा दीं', c:700, i:4, res:'डॉक्टर आइलन, गाय ठीक भइल। दूध फेर शुरू।'},
+        {t:'गोड़ा-बाँस कर लीं', c:0, i:-4, res:'गाय दुबकि गइल। गाँव बोलल — “मुखिया जी के का पड़ल?”'} ] },
+
+  { t:'mgnrega', place:'sadak', tag:'मजूरी', who:'मजदूर लोग', p:'ramlal', c:'ramlal', cost:1100,
+    line:'मनरेगा के मजूरी तीन महीना से नइखे मिलल, मुखिया जी। लोग भुखा बा।',
+    ro:'MGNREGA ke majuri teen mahina se naikhe milal. Log bhukha ba.',
+    o:[ {t:'साहब के लगे चलीं, मजूरी दिलाईं', c:1100, i:4, res:'मजूरी मिलल, लोग हँसलन।'},
+        {t:'साहब के काम बा, बाद में', c:0, i:-5, res:'मजदूर धरना पर बइठलन। गाँव में गुस्सा।'},
+        {t:'आपे दस आदमी के मजूरी दीं', c:2200, i:3, res:'दस घर के चूल्हा जरल, बाकी लोग मुँह फेरलन।'} ] },
+
+  { t:'scholarship', place:'school', tag:'छात्रवृत्ति', who:'मास्टर साहेब', p:'master', c:'master', cost:600,
+    line:'लइकन के छात्रवृत्ति के फॉर्म भरे के बा, मुखिया जी। आखिरी तारीख काल्ह बा।',
+    ro:'Laikan ke chhatravritti ke form bhare ke ba. Aakhri tarikh kalh ba.',
+    o:[ {t:'फॉर्म भरवा दीं', c:600, i:3, res:'फॉर्म भर गइल। बारह लइकन के पइसा आई।'},
+        {t:'काल्ह देखब', c:0, i:-3, res:'तारीख निकल गइल। लइकन के पइसा हाथ नइखे आइल।'} ] },
+
+  { t:'pond', place:'pokhra', tag:'पोखरा', who:'फुलवा देवी', p:'fulwa', c:'fulwa', cost:800,
+    line:'पोखरा के किनारा कुछ लोग जोत लिहलन, मुखिया जी। मछुआरा के जगह नइखे बचल।',
+    ro:'Pokhra ke kinara kuch log jot lihalan. Machhuara ke jagah naikhe bachal.',
+    o:[ {t:'नापी-जोखी करा दीं', c:800, i:4, res:'जमीन नापल गइल, किनारा पोखरा के लउटल।'},
+        {t:'जे जोतलन, जोते दीं', c:0, i:-5, res:'मछुआरा रोअलन। पोखरा पर कब्जा बढ़ल।'} ] },
+
+  { t:'teerth', place:'chaupal', tag:'तीरथ', who:'पंच लोग', p:['master','babuji'], c:'master', cost:1500,
+    line:'गाँव के लोग काशी जाए चाहत बा, मुखिया जी। बस के इंतजाम करा दीं।',
+    ro:'Gaon ke log Kashi jaye chahat ba. Bus ke intzam kara din.',
+    o:[ {t:'बस करा दीं', c:1500, i:3, res:'बस भरल, गाँव हँसत काशी गइल।'},
+        {t:'अभी ना, पइसा नइखे', c:0, i:-3, res:'लोग निराश भइलन। बूढ़ी माई बोललन — “जिनगी बीत गइल।”'} ] },
+
+  { t:'aag', place:'gali', tag:'आग', who:'गली के लोग', p:'fulwa', c:'fulwa', cost:1200, sudden:true,
+    line:'छप्पर में आग लाग गइल बा, मुखिया जी! पानी के इंतजाम करीं, जल्दी!',
+    ro:'Chappar me aag lag gail ba! Paani ke intzam karin, jaldi!',
+    o:[ {t:'पंप चलवाईं, पानी लगाईं', c:1200, i:4, res:'आग बुझल। एक घर बचल, गाँव बोलल — “मुखिया जी रहलन त ठीक बा।”'},
+        {t:'लोगन के बोलाईं, आप रुकीं', c:0, i:-6, res:'दू घर जरि गइल। लोग आज तक बोलत बा।'} ] },
+
+  { t:'nasha', place:'chaupal', tag:'नशा', who:'बूढ़ी माई', p:'maai', c:'maai', cost:500, sudden:true,
+    line:'हमरा लइका रोज पिया करत बा, मुखिया जी। कुछ बोलीं, नाहीं घर उजरि जाई।',
+    ro:'Hamra laika roj piya karat ba. Kuch bolin, nahi ghar ujari jai.',
+    o:[ {t:'समझाईं, पंचायत में बोलाईं', c:500, i:3, res:'लइका मान गइल। बूढ़ी माई के आसीरबाद मिलल।'},
+        {t:'घर के बात बा, ना घुसीं', c:0, i:-3, res:'माई रोअत घरे चलि गइलन।'} ] },
+
+  { t:'doctor', place:'gali', tag:'इलाज', who:'चपरासी', p:'chaprasi', c:'chaprasi', cost:900, sudden:true,
+    line:'मुखिया जी, स्कूल के लइका के हाथ टूट गइल बा। अस्पताल ले चले के पड़ी।',
+    ro:'School ke laika ke haath toot gail ba. Hospital le chale ke padi.',
+    o:[ {t:'गाड़ी करा दीं, अस्पताल भेजीं', c:900, i:4, res:'लइका के हाथ बँधल। माई-बापु दुआ देलन।'},
+        {t:'घरेलू दवा से काम चलाईं', c:0, i:-5, res:'हाथ टेढ़ा जुड़ल। गाँव में बोल उठल।'} ] },
+
   { day:1, t:'sadak', place:'sadak', tag:'सड़क', who:'रामलाल यादव', act:'sadak', p:'ramlal', c:'ramlal', cost:1800,
     line:'मुखिया जी, सड़क पर बड़का गड्ढा बा। बरखा में कीचड़ हो जाला, लइका स्कूल नइखे जा पावत।',
     ro:'Mukhiya ji, sadak par bada gaddha ba. Barkha me kichad ho jala, laika school naikhe ja paawat.',
@@ -1557,7 +1606,7 @@ function startCampaign(){
   (window.__gameLog = window.__gameLog || []).push({ev:'campaign'});
   G.mode = 'play'; G.izzat = 70; G.money = 6000; G.peak = 70;
   G.rel = {}; for (const k in CAST) G.rel[k] = 45;
-  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false; G.decisions = [];
+  G.works = {}; G.used = {}; G.onceUsed = 0; G.day = 1; G.callbacks = []; G.saidToday = false; G.decisions = []; G.suddenToday = false;
   for (const k in builtWorks) delete builtWorks[k];
   elEnd.hidden = true; elToast.hidden = true; elCard.hidden = true;
   castGroup.clear(); G.villager = null;
@@ -1570,7 +1619,7 @@ function startDay(n){
   G.day = n;
   G.timeLeft = DAY_SECONDS;
   if (n > 1) G.money += DAY_INCOME;          // the village pays its lagaan overnight
-  G.doneToday = 0; G.dayMoves = []; G.warned = false; G.saidToday = false;
+  G.doneToday = 0; G.dayMoves = []; G.warned = false; G.saidToday = false; G.suddenToday = false;
   const story = DEMANDS.filter(d => d.day === n && !G.used[d.t]);
   const pool = shuffled(DEMANDS.filter(d => !d.day && !G.used[d.t]));
   const order = [];
@@ -1828,6 +1877,20 @@ function choose(i){
   elToast.textContent = o.res;
   elToast.hidden = false;
   speak(o.res, Array.isArray(d.p) ? d.p[0] : d.p);
+  // now and then a demand walks in on its own, off the day's schedule
+  if (!G.suddenToday && Math.random() < 0.30){
+    const s = DEMANDS.filter(x => x.sudden && !G.used[x.t] && !G.order.slice(G.at).includes(x));
+    if (s.length){
+      const pick = s[Math.floor(Math.random() * s.length)];
+      G.order.splice(G.at + 1, 0, pick);
+      G.suddenToday = true;
+      setTimeout(() => {
+        elToast.textContent = 'अचानक: ' + (pick.who || '') + ' दौड़ल आइलन।';
+        elToast.hidden = false;
+        blip(300, 0.14); setTimeout(() => blip(240, 0.16), 130);
+      }, 1200);
+    }
+  }
   G.decisions = G.decisions || [];
   G.decisions.push({ day: G.day, who: (CAST[d.c] || {}).name || (Array.isArray(d.p) ? d.p[0] : d.p) || '',
                      t: o.t, gain: gain, once: !!o.once });
