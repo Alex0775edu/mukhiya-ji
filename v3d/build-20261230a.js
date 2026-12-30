@@ -1356,27 +1356,17 @@ function makeMukhiya(){
     body.add(arm);
   }
 
-  // gamchha over the left shoulder: three short folds that lean out and droop down the chest,
-  // each one a little further forward than the last, so it hangs like cloth and not like a plank
+  // gamchha over the left shoulder: a rolled fold that lies on the shoulder cap with a short
+  // end hanging at the front. Rounded, so it reads as bundled cloth and not as a flat board.
   const gam = new THREE.Group();
-  gam.position.set(-0.175, 1.72, 0.02);
-  gam.rotation.z = 0.17; gam.rotation.y = -0.18;
-  const gamFolds = [
-    { h: 0.26, w: 0.052, d: 0.20, y: -0.13, x: 0.005, z: 0.010, rx: 0.10, rz: 0.02 },
-    { h: 0.25, w: 0.048, d: 0.19, y: -0.37, x: -0.010, z: 0.055, rx: 0.26, rz: 0.05 },
-    { h: 0.23, w: 0.044, d: 0.18, y: -0.60, x: -0.020, z: 0.135, rx: 0.44, rz: 0.09 }
-  ];
-  for (const f of gamFolds){
-    const s = box(f.w, f.h, f.d, M.gamchha, f.x, f.y, f.z);
-    s.rotation.x = f.rx; s.rotation.z = f.rz;
-    gam.add(s);
-    // the underside of each fold sits in shadow, which is what reads as thickness
-    const u = box(f.w * 0.9, f.h * 0.92, 0.012, M.gamchhaDark, f.x - 0.004, f.y - 0.004, f.z + f.d / 2 + 0.004);
-    u.rotation.x = f.rx; u.rotation.z = f.rz;
-    gam.add(u);
-  }
-  const gamKnot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 6), M.gamchha);
-  gamKnot.scale.set(1.0, 0.8, 0.9); gamKnot.position.set(0.01, 0.015, -0.005); gam.add(gamKnot);
+  gam.position.set(-0.185, 1.718, 0.015);
+  gam.rotation.z = 0.12; gam.rotation.x = 0.05;
+  const gamRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.21, 8), M.gamchha);
+  gamRoll.rotation.x = Math.PI / 2; gamRoll.castShadow = true; gam.add(gamRoll);
+  const gamTip = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.044, 0.15, 8), M.gamchha);
+  gamTip.position.set(-0.004, -0.083, 0.135); gamTip.rotation.x = 0.26; gamTip.castShadow = true; gam.add(gamTip);
+  const gamKnot = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), M.gamchha);
+  gamKnot.scale.set(1.1, 0.75, 0.9); gamKnot.position.set(0.006, 0.02, -0.105); gam.add(gamKnot);
   body.add(gam);
 
   // neck and head
@@ -1955,6 +1945,7 @@ function makeVillager(key){
 const DAY_SECONDS = 150;
 const DAYS = 7, PER_DAY = 4, DECAY = 3, DAY_INCOME = 3000;
 const MAX_IZZAT = 160, WIN_IZZAT = 155, WIN_ALT = 152, WIN_ALT_ALLIES = 6;
+const ALLY_REL = 58;   // the trust a man needs to stand with you on the day
 const WORKS = {
   well:    { gain: 4, label: 'कुआँ' },
   school:  { gain: 3, label: 'स्कूल के छत' },
@@ -2647,7 +2638,7 @@ function blip(freq, dur){
 /* ---- the round ---- */
 function shuffled(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
-function allies(){ return Object.keys(CAST).filter(k => (G.rel[k] || 45) >= 60); }
+function allies(){ return Object.keys(CAST).filter(k => (G.rel[k] || 45) >= ALLY_REL); }
 
 /* the night cut, the works gain and the election rule each live in exactly one place:
    the day-end screen and the vote both read these, so a label can never drift from the number */
@@ -3002,7 +2993,7 @@ function choose(i){
   G.peak = Math.max(G.peak, G.izzat);
   if (o.rel) for (const k in o.rel) G.rel[k] = Math.max(0, Math.min(100, (G.rel[k] || 45) + o.rel[k]));
   if (d.c){
-    const dRel = o.i > 0 ? 4 : -6;
+    const dRel = o.i > 0 ? 7 : -6;
     G.rel[d.c] = Math.max(0, Math.min(100, (G.rel[d.c] || 45) + dRel));
     G.dayMoves.push([d.c, dRel]);
   }
@@ -3177,7 +3168,7 @@ function finish(won, why){
   clearSave();
   elCard.hidden = true; elToast.hidden = true;
   const ranked = Object.keys(CAST).map(k => [k, G.rel[k] || 45]).sort((a, b) => b[1] - a[1]);
-  const al = ranked.filter(r => r[1] >= 60).slice(0, 6);
+  const al = ranked.filter(r => r[1] >= ALLY_REL).slice(0, 6);
   const foes = ranked.filter(r => r[1] <= 37).slice(-4).reverse();
   document.getElementById('endTitle').textContent = won ? 'मुखिया जी, गाँव तोहर बा' : 'चुनाव में हार';
   document.getElementById('endLine').textContent = won
