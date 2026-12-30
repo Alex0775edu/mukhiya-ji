@@ -19,7 +19,7 @@
     background:linear-gradient(180deg,rgba(12,10,8,.75),rgba(12,10,8,0));}
   #topbar b{color:var(--ink);font-weight:600;}
   #fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#8d7f68;}
-  #sndBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;
+  #sndBtn,#ambiBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;
     background:rgba(16,13,10,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;
     padding:4px 10px;cursor:pointer;text-transform:none}
   #pad{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;
@@ -67,7 +67,7 @@
 </head>
 <body>
 <div id="app"></div>
-<div id="topbar"><span>मुखिया जी · <b>भीमपुरा नं. 1</b></span><span id="topTools"><button id="radioBtn" aria-label="रेडियो">रेडियो</button><button id="sndBtn" aria-label="आवाज">आवाज चालू</button><span id="fps">–</span></span></div>
+<div id="topbar"><span>मुखिया जी · <b>भीमपुरा नं. 1</b></span><span id="topTools"><button id="radioBtn" aria-label="रेडियो">रेडियो</button><button id="sndBtn" aria-label="आवाज">आवाज चालू</button><button id="ambiBtn" aria-label="माहौल">माहौल चालू</button><span id="fps">–</span></span></div>
 <div id="note" hidden>पड़ाव 2 · गाँव के शक्ल</div>
 <div id="pad"><i></i></div>
 <div id="hint"><b>चलीं:</b> W A S D / तीर · फोन पर जॉयस्टिक<br><b>देखीं:</b> माउस घुमाईं</div>
@@ -78,8 +78,8 @@
     <p class="goal">गाँव के भरोसा जीतीं।</p>
     <ul class="rules">
       <li><b>7 दिन</b> · आखिरी दिन गाँव वोट करत बा</li>
-      <li>जीत: <b>इज़्ज़त 100</b>, या <b>90 + 6 साथी</b></li>
-      <li>रोज रात इज़्ज़त <b>−3</b> · रोज सुबह लगान <b>+₹2,500</b></li>
+      <li>जीत: <b>इज़्ज़त 128</b>, या <b>122 + 6 साथी</b></li>
+      <li>रोज रात इज़्ज़त <b>−3</b> से <b>−5</b> · रोज सुबह लगान <b>+₹3,000</b></li>
       <li>बनल काम हर रात इज़्ज़त देला</li>
       <li><b>एक बार</b> वाला फैसला पलट ना सके</li>
       <li>काम खुद करीं त पइसा ना लागी, काम तबो बनेला</li>
