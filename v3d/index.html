@@ -18,7 +18,8 @@
     text-transform:uppercase;color:var(--muted);pointer-events:none;
     background:linear-gradient(180deg,rgba(12,10,8,.75),rgba(12,10,8,0));}
   #topbar b{color:var(--ink);font-weight:600;}
-  #fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#8d7f68;}
+  #fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#8d7f68;display:none;}
+  #fps.debug{display:inline-block;}
   #sndBtn,#ambiBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;
     background:rgba(16,13,10,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;
     padding:4px 10px;cursor:pointer;text-transform:none}
@@ -130,6 +131,8 @@
    one upload plus one line here: this page never has to be touched again. */
 (function(){
   var FALLBACK = 'build-20261230a';
+  // the fps read-out is a developer tool: only a ?debug=1 page shows it
+  try { if (/[?&]debug=1(&|$)/.test(location.search)){ var f = document.getElementById('fps'); if (f) f.className = 'debug'; } } catch (e) {}
   function load(id){
     var s = document.createElement('script');
     s.type = 'module';
