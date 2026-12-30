@@ -63,6 +63,14 @@
   #boot .rules b{color:#f0c48a;font-weight:600}
   #note{position:fixed;left:12px;top:calc(46px + env(safe-area-inset-top));font-size:10.5px;color:#8d7f68;
     letter-spacing:.08em;text-transform:uppercase;}
+  /* phone width: the top bar keeps its three buttons on one line instead of wrapping into three */
+  @media (max-width:470px){
+    #topbar{gap:6px;padding:calc(7px + env(safe-area-inset-top)) 8px 7px;font-size:10.5px;letter-spacing:.02em}
+    #topbar>span:first-child{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #topTools{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+    #sndBtn,#ambiBtn,#radioBtn{font-size:10px;padding:3px 7px;white-space:nowrap;letter-spacing:0}
+    #fps{font-size:9.5px;min-width:26px;text-align:right}
+  }
 </style>
 </head>
 <body>
@@ -79,7 +87,7 @@
     <ul class="rules">
       <li><b>7 दिन</b> · आखिरी दिन गाँव वोट करत बा</li>
       <li>जीत: <b>इज़्ज़त 155</b>, या <b>152 + 6 साथी</b></li>
-      <li>रोज रात इज़्ज़त <b>−3</b> से <b>−5</b> · रोज सुबह लगान <b>+₹3,000</b></li>
+      <li>रोज रात इज़्ज़त <b>−3</b> से <b>−14</b> · रोज सुबह लगान <b>+₹3,000</b></li>
       <li>बनल काम हर रात इज़्ज़त देला</li>
       <li><b>एक बार</b> वाला फैसला पलट ना सके</li>
       <li>काम खुद करीं त पइसा ना लागी, काम तबो बनेला</li>
@@ -121,7 +129,7 @@
 /* the game itself lives in a versioned file. current.json names it, so a new build is
    one upload plus one line here: this page never has to be touched again. */
 (function(){
-  var FALLBACK = 'build-20261229c';
+  var FALLBACK = 'build-20261230a';
   function load(id){
     var s = document.createElement('script');
     s.type = 'module';
