@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>मुखिया जी · 3D — Mukhiya Ji (village build)</title>
+<meta name="theme-color" content="#1c1712">
+<style>
+  :root{ --ink:#f2e8d5; --muted:#b9a888; --line:#5b4f3d; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0f0d0b;
+    font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);}
+  #app{position:fixed;inset:0;}
+  canvas{display:block;}
+  #topbar{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-size:12px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);pointer-events:none;
+    background:linear-gradient(180deg,rgba(12,10,8,.75),rgba(12,10,8,0));}
+  #topbar b{color:var(--ink);font-weight:600;}
+  #fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#8d7f68;}
+  #sndBtn,#ambiBtn{pointer-events:auto;font:inherit;font-size:10.5px;letter-spacing:.04em;
+    background:rgba(16,13,10,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:4px 10px;cursor:pointer;text-transform:none}
+  #pad{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;
+    border-radius:50%;border:1px solid rgba(242,232,213,.25);background:rgba(20,17,14,.35);
+    touch-action:none;display:none;}
+  #pad i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+    background:rgba(242,232,213,.28);}
+  #hint{position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));text-align:right;
+    font-size:11px;line-height:1.6;color:var(--muted);background:rgba(16,13,10,.55);
+    border:1px solid var(--line);border-radius:3px;padding:7px 9px;max-width:190px;}
+  #hint b{color:var(--ink);font-weight:600;}
+  body.intro #ui, body.intro #pad, body.intro #hint, body.intro #topbar, body.intro #radioBtn, body.intro #radioPanel{display:none!important}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;z-index:5;text-align:center;padding:20px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:radial-gradient(ellipse at 50% 45%, rgba(12,10,8,.12), rgba(12,10,8,.74) 78%);}
+  #boot .card{background:rgba(14,11,9,.92);border:1px solid rgba(242,232,213,.22);border-radius:16px;
+    padding:24px 22px 20px;max-width:330px;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+  #boot h1{font-family:Georgia,"Noto Serif Devanagari",serif;font-size:30px;margin:0 0 4px;font-weight:600;letter-spacing:.5px}
+  #boot .sub{font-size:11.5px;color:var(--muted);letter-spacing:.10em;text-transform:uppercase;margin:0 0 14px}
+  #boot .goal{font-size:14px;color:#e9e1cf;line-height:1.6;margin:0 0 8px}
+  #bootNote{font-size:12.5px;color:#e0a86a;margin:10px 0 0;line-height:1.5}
+  #boot .goal b{color:#f0c48a;font-weight:600}
+  #boot p{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.6;}
+  #boot .selLabel{font-size:10.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;text-align:left}
+  #boot .row{display:flex;gap:7px;margin:0 0 4px}
+  #boot .row[hidden],#boot .selLabel[hidden]{display:none!important}
+  #boot .pick{flex:1;background:rgba(242,232,213,.05);border:1px solid rgba(242,232,213,.18);border-radius:10px;
+    padding:8px 7px;text-align:left;cursor:pointer;color:#e9e1cf;font:inherit}
+  #boot .pick b{display:block;font-size:11.5px;color:#f6efdf;margin-bottom:3px;line-height:1.3}
+  #boot .pick span{display:block;font-size:10px;color:#a89a7c;line-height:1.45}
+  #boot .pick.on{border-color:#e0a86a;background:rgba(224,168,106,.14)}
+  #boot .pick.on b{color:#f0c48a}
+  #boot button{font:inherit;font-size:16px;padding:13px 34px;border-radius:10px;border:1px solid #e0a86a;
+    background:#8a5a2b;color:#fff6e6;cursor:pointer;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.5);
+    margin-top:16px;width:100%}
+  #boot button:active{background:#6f4822}
+  #boot .card{max-width:360px}
+  #boot .rules{list-style:none;margin:12px 0 16px;padding:0;text-align:left}
+  #boot .rules li{font-size:13.5px;line-height:1.5;color:#ded3bb;margin:0 0 7px;padding-left:13px;position:relative}
+  #boot .rules li:before{content:'·';position:absolute;left:0;color:#e0a86a}
+  #boot .rules b{color:#f0c48a;font-weight:600}
+  #note{position:fixed;left:12px;top:calc(46px + env(safe-area-inset-top));font-size:10.5px;color:#8d7f68;
+    letter-spacing:.08em;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="topbar"><span>मुखिया जी · <b>भीमपुरा नं. 1</b></span><span id="topTools"><button id="radioBtn" aria-label="रेडियो">रेडियो</button><button id="sndBtn" aria-label="आवाज">आवाज चालू</button><button id="ambiBtn" aria-label="माहौल">माहौल चालू</button><span id="fps">–</span></span></div>
+<div id="note" hidden>पड़ाव 2 · गाँव के शक्ल</div>
+<div id="pad"><i></i></div>
+<div id="hint"><b>चलीं:</b> W A S D / तीर · फोन पर जॉयस्टिक<br><b>देखीं:</b> माउस घुमाईं</div>
+<div id="boot">
+  <div class="card">
+    <h1>मुखिया जी</h1>
+    <p class="sub">भीमपुरा नं. 1 · बलिया</p>
+    <p class="goal">गाँव के भरोसा जीतीं।</p>
+    <ul class="rules">
+      <li><b>7 दिन</b> · आखिरी दिन गाँव वोट करत बा</li>
+      <li>जीत: <b>इज़्ज़त 128</b>, या <b>122 + 6 साथी</b></li>
+      <li>रोज रात इज़्ज़त <b>−3</b> से <b>−5</b> · रोज सुबह लगान <b>+₹3,000</b></li>
+      <li>बनल काम हर रात इज़्ज़त देला</li>
+      <li><b>एक बार</b> वाला फैसला पलट ना सके</li>
+      <li>काम खुद करीं त पइसा ना लागी, काम तबो बनेला</li>
+    </ul>
+    <p id="bootNote" hidden></p>
+    <div class="selLabel" id="charLabel">मुखिया चुनीं</div>
+    <div id="charRow" class="row"></div>
+    <div class="selLabel" id="modeLabel">खेल चुनीं</div>
+    <div id="modeRow" class="row"></div>
+    <button id="start">खेलीं</button>
+  </div>
+</div>
+<script>
+/* the button must answer even if the game itself never loads: this runs before the 3D module */
+(function(){
+  var btn = document.getElementById('start'), note = document.getElementById('bootNote');
+  var ready = false, clicked = false;
+  function say(t){ if (note){ note.hidden = !t; note.textContent = t || ''; } }
+  function slow(){ say('गेम लोड नइखे भइल। नेट जाँचीं, फेर पन्ना फेर लोड करीं।');
+    btn.disabled = false; btn.textContent = 'फेर कोसिस करीं';
+    btn.addEventListener('click', function(){ location.reload(); }, {once:true}); }
+  window.__MJ_READY = function(){
+    ready = true; btn.disabled = false; btn.textContent = 'खेलीं'; say('');
+    if (clicked && window.__MJ_START) window.__MJ_START();
+  };
+  btn.disabled = true; btn.textContent = 'लोड होत बा…';
+  btn.addEventListener('click', function(){
+    clicked = true;
+    if (!ready){ say('गेम लोड होत बा… ठहरीं।'); return; }
+    if (window.__MJ_START) window.__MJ_START();
+  });
+  window.__MJ_BOOTFAIL = slow;
+  window.addEventListener('error', function(){ if (!ready) slow(); }, true);
+  setTimeout(function(){ if (!ready) say('गेम लोड होखत बा… नेट धीमा बा त थोड़ा समय लागी।'); }, 8000);
+  setTimeout(function(){ if (!ready) slow(); }, 22000);
+})();
+</script>
+<script>
+/* the game itself lives in a versioned file. current.json names it, so a new build is
+   one upload plus one line here: this page never has to be touched again. */
+(function(){
+  var FALLBACK = 'build-20261229c';
+  function load(id){
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = './' + id + '.js';
+    s.onerror = function(){ if (window.__MJ_BOOTFAIL) window.__MJ_BOOTFAIL(); };
+    document.body.appendChild(s);
+  }
+  function boot(id){ load(id || FALLBACK); }
+  try {
+    // a cache-busted manifest: the CDN keeps current.json for up to ten minutes, and a
+    // stale manifest would keep a phone on the old build long after a deploy
+    fetch('./current.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ boot(j && j.build); })
+      .catch(function(){ boot(); });
+  } catch (e){ boot(); }
+})();
+</script>
+</body>
+</html>
