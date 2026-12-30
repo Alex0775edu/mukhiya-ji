@@ -240,7 +240,6 @@ const TEX = {
   plaster: canvasTex(512, drawPlaster, [2, 2]),
   brick: canvasTex(512, drawBrick, [3, 2]),
   tile: canvasTex(512, drawTile, [7, 7]),
-  thatchDark:new THREE.MeshStandardMaterial({ color: 0x6b5a3a, roughness: 0.99 }),
   thatch: canvasTex(512, drawThatch, [5, 5]),
   dirt: canvasTex(512, drawDirt, [26, 26]),
   mud: canvasTex(512, (g, s) => {
@@ -267,6 +266,8 @@ const M = {
   brick:  new THREE.MeshStandardMaterial({ map: TEX.brick, bumpMap: TEX.brick, bumpScale: 0.12, roughness: 0.94, color: 0xd8c8b6 }),
   tile:   new THREE.MeshStandardMaterial({ map: TEX.tile, bumpMap: TEX.tile, bumpScale: 0.1, roughness: 0.88 }),
   thatch: new THREE.MeshStandardMaterial({ map: TEX.thatch, bumpMap: TEX.thatch, bumpScale: 0.14, roughness: 1.0 }),
+  thatchDark: new THREE.MeshStandardMaterial({ map: TEX.thatch, color: 0x5b4a33, bumpMap: TEX.thatch, bumpScale: 0.14, roughness: 1.0 }),
+  thatchRoof: new THREE.MeshStandardMaterial({ map: TEX.thatch, color: 0xa08a63, bumpMap: TEX.thatch, bumpScale: 0.16, roughness: 1.0 }),
   mud:    new THREE.MeshStandardMaterial({ map: TEX.mud, bumpMap: TEX.mud, bumpScale: 0.04, roughness: 0.99, color: 0xcfc0a4 }),
   wood:   new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.9 }),
   metal:  new THREE.MeshStandardMaterial({ color: 0x6d7376, roughness: 0.55, metalness: 0.45 }),
@@ -510,7 +511,7 @@ function makeChaupal(x, z){
     p.position.set(px, 2.0, pz); p.castShadow = true; g.add(p);
   }
   for (const side of [-1, 1]){
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.42, 3.9), M.thatch);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.42, 3.9), M.thatchRoof);
     slab.position.set(0, 3.62, side * 1.62);
     slab.rotation.x = side * 0.34;
     slab.castShadow = true; slab.receiveShadow = true; g.add(slab);
@@ -1198,7 +1199,7 @@ function buildWork(kind){
     village.add(g);
   } else if (kind === 'chaupal'){
     const g = new THREE.Group();
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.42, 3.9), M.thatch);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.42, 3.9), M.thatchRoof);
     slab.position.set(0, 3.88, 1.72); slab.rotation.x = -0.22; g.add(slab);
     const under = box(9.86, 0.10, 3.84, M.thatchDark, 0, -0.20, 0); slab.add(under);
     village.add(g);
