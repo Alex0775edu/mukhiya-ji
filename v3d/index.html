@@ -130,7 +130,7 @@
 /* the game itself lives in a versioned file. current.json names it, so a new build is
    one upload plus one line here: this page never has to be touched again. */
 (function(){
-  var FALLBACK = 'build-20261230a';
+  var FALLBACK = 'build-20261230b';
   // the fps read-out is a developer tool: only a ?debug=1 page shows it
   try { if (/[?&]debug=1(&|$)/.test(location.search)){ var f = document.getElementById('fps'); if (f) f.className = 'debug'; } } catch (e) {}
   function load(id){
